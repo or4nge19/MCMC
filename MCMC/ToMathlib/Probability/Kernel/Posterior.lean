@@ -63,3 +63,5 @@ example : (0 : Kernel Unit Unit).IsReversible (Measure.dirac ()) ∧
   have h1 := congrArg (fun m : Measure Unit ↦ m Set.univ)
     (ae_iff_of_countable.1 h () (by simp))
   simp at h1
+
+end ProbabilityTheory.Kernel
