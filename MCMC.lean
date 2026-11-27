@@ -73,6 +73,7 @@ import MCMC.ToMathlib.Analysis.Normed.Operator.SpectralGap
 import MCMC.ToMathlib.Analysis.Real.Sqrt
 import MCMC.ToMathlib.Analysis.SpecificLimits.FloorPow
 import MCMC.ToMathlib.Analysis.Subadditive
+import MCMC.ToMathlib.Dynamics.BirkhoffSum.MaximalErgodic
 import MCMC.ToMathlib.Dynamics.Ergodic.Ergodic
 import MCMC.ToMathlib.LinearAlgebra.KerRangePow
 import MCMC.ToMathlib.MeasureTheory.Function.L2Space
