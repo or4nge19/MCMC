@@ -136,17 +136,19 @@ theorem ae_tendsto_birkhoffAverage_comp_condExp_comap {E : Type*} [NormedAddComm
   exact hω
 
 /-- **The ergodic theorem in `Lᵖ` for a random element with a stationary orbit** (the `Lᵖ` part
-of Kallenberg's Theorem 25.6, on the underlying space), `1 ≤ p < ∞`. -/
-theorem tendsto_eLpNorm_birkhoffAverage_comp_sub_condExp_comap [IsFiniteMeasure P]
-    (hT : Measurable T) (hξ : Measurable ξ) (h : P.map (T ∘ ξ) = P.map ξ) (hp : 1 ≤ p)
-    (hp' : p ≠ ∞) (hφ : MemLp φ p (P.map ξ)) :
+of Kallenberg's Theorem 25.6, on the underlying space), `1 ≤ p < ∞`, for functions with values in
+a Banach space. -/
+theorem tendsto_eLpNorm_birkhoffAverage_comp_sub_condExp_comap {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] [CompleteSpace E] {φ : S → E} [IsFiniteMeasure P] (hT : Measurable T)
+    (hξ : Measurable ξ) (h : P.map (T ∘ ξ) = P.map ξ) (hp : 1 ≤ p) (hp' : p ≠ ∞)
+    (hφ : MemLp φ p (P.map ξ)) :
     Tendsto (fun n ↦ eLpNorm (birkhoffAverage ℝ T φ n ∘ ξ -
       P[φ ∘ ξ | (invariants T).comap ξ]) p P) atTop (𝓝 0) := by
   have : IsFiniteMeasure (P.map ξ) := Measure.isFiniteMeasure_map P ξ
   have hmp := (measurePreserving_map_iff hT hξ.aemeasurable).2 h
   refine (hmp.tendsto_eLpNorm_birkhoffAverage_sub_condExp hp hp' hφ).congr fun n ↦ ?_
-  rw [eLpNorm_map_measure ((hmp.aestronglyMeasurable_birkhoffAverage hφ.aestronglyMeasurable n).sub
-    integrable_condExp.1) hξ.aemeasurable]
+  rw [eLpNorm_map_measure ((hmp.quasiMeasurePreserving.aestronglyMeasurable_birkhoffAverage
+    hφ.aestronglyMeasurable n).sub integrable_condExp.1) hξ.aemeasurable]
   refine eLpNorm_congr_ae ((condExp_map_comp_ae_eq (invariants_le T) hξ
     (hφ.integrable hp)).mono fun ω hω ↦ ?_)
   simp only [Function.comp_apply, Pi.sub_apply] at hω ⊢

@@ -7,6 +7,7 @@ module
 
 public import MCMC.ToMathlib.Dynamics.BirkhoffSum.Pointwise
 public import Mathlib.Dynamics.Ergodic.Ergodic
+public import Mathlib.Dynamics.Ergodic.Function
 public import Mathlib.MeasureTheory.Integral.Average
 
 /-!
@@ -18,6 +19,9 @@ everywhere the Birkhoff averages of `φ` tend to
 * the mean `⨍ x, φ x ∂μ` if `μ` is finite (`Ergodic.ae_tendsto_birkhoffAverage_average`), which is
   `∫ x, φ x ∂μ` on a probability space (`Ergodic.ae_tendsto_birkhoffAverage_integral`);
 * `0` if `μ univ = ∞` (`Ergodic.ae_tendsto_birkhoffAverage_zero_of_measure_univ_eq_top`).
+
+On a finite measure space the conditional expectation given the invariant σ-algebra is the mean
+(`Ergodic.condExp_invariants_ae_eq_average`).
 
 Conversely, a measure-preserving map of a probability space is ergodic iff the frequencies of the
 visits to every measurable set `s` tend almost everywhere to `μ.real s`
@@ -34,7 +38,8 @@ definition of ergodicity before Lemma 25.5, read from an extracted text of the 3
 
 Searched on 2026-11-27 (Mathlib `v4.34.1`): `grep -rn "birkhoffAverage" Mathlib/Dynamics/Ergodic`
 finds nothing; `Mathlib/Dynamics/Ergodic/Function.lean` has the almost everywhere constancy of
-invariant functions, not used here.
+invariant functions (`Ergodic.ae_eq_const_of_ae_eq_comp_ae`), used for the conditional
+expectation.
 -/
 
 @[expose] public section
@@ -76,6 +81,27 @@ theorem ae_tendsto_birkhoffAverage_zero_of_measure_univ_eq_top (hf : Ergodic f �
   · exact setIntegral_measure_zero _ h
   · have hle : μ univ ≤ μ s + μ sᶜ := union_compl_self s ▸ measure_union_le s sᶜ
     exact absurd hμ (hle.trans_lt (ENNReal.add_lt_top.2 ⟨hμs, h ▸ ENNReal.zero_lt_top⟩)).ne
+
+/-- For an ergodic map of a finite measure space, the conditional expectation given the invariant
+σ-algebra is the mean. -/
+theorem condExp_invariants_ae_eq_average [IsFiniteMeasure μ] (hf : Ergodic f μ)
+    (φ : α → E) : μ[φ | invariants f] =ᵐ[μ] fun _ ↦ ⨍ x, φ x ∂μ := by
+  rcases eq_or_ne μ 0 with rfl | hμ
+  · rw [Filter.EventuallyEq, ae_zero]
+    exact eventually_bot
+  have : NeZero μ := ⟨hμ⟩
+  borelize E
+  obtain ⟨c, hc⟩ := hf.ae_eq_const_of_ae_eq_comp_ae
+    ((stronglyMeasurable_condExp (μ := μ) (m := invariants f) (f := φ)).mono
+      (invariants_le f)).aestronglyMeasurable
+    (comp_eq_of_measurable_invariants (f := f)
+      (stronglyMeasurable_condExp (μ := μ) (m := invariants f) (f := φ)).measurable).eventuallyEq
+  have hint : ∫ x, φ x ∂μ = μ.real univ • c := by
+    rw [← integral_condExp (μ := μ) (f := φ) (invariants_le f), integral_congr_ae hc]
+    simp [integral_const]
+  refine hc.trans (.of_forall fun _ ↦ ?_)
+  simp only [Function.const_apply, average_eq, hint, smul_smul,
+    inv_mul_cancel₀ (measureReal_univ_pos (μ := μ)).ne', one_smul]
 
 end Ergodic
 
