@@ -7,6 +7,7 @@ module
 
 public import MCMC.ToMathlib.Probability.Distributions.Gaussian.Reversible
 public import MCMC.ToMathlib.Probability.Kernel.AcceptReject
+public import MCMC.ToMathlib.Probability.Kernel.Disintegration.Basic
 public import MCMC.ToMathlib.Probability.Kernel.Proper
 public import MCMC.ToMathlib.Probability.Kernel.RandomWalk
 
@@ -100,15 +101,22 @@ section Gibbs
 variable {α β : Type*} {mα : MeasurableSpace α} {mβ : MeasurableSpace β}
 
 /-- **A Gibbs update is a Metropolis–Hastings step that is always accepted**: for a σ-finite `ρ`
-on a product and a finite conditional kernel `ρCond` of `ρ`, the Metropolis–Hastings acceptance
+on a product and a conditional kernel `ρCond` of `ρ`, the Metropolis–Hastings acceptance
 of the update of the second coordinate is `1`, almost everywhere for the proposed flow. -/
 theorem mhAcceptance_id_prod_comap_fst_ae_eq_one {ρ : Measure (α × β)} {ρCond : Kernel α β}
-    [SigmaFinite ρ] [IsFiniteKernel ρCond] [ρ.IsCondKernel ρCond] :
+    [SigmaFinite ρ] [ρ.IsCondKernel ρCond] :
     Function.uncurry (ρ.mhAcceptance ((Kernel.id ×ₖ ρCond).comap Prod.fst measurable_fst))
       =ᵐ[ρ ⊗ₘ (Kernel.id ×ₖ ρCond).comap Prod.fst measurable_fst] fun _ ↦ 1 := by
+  by_cases hρ : ρ = 0
+  · subst hρ
+    rw [Filter.EventuallyEq, Measure.compProd_zero_left, ae_zero]
+    exact Filter.eventually_bot
+  have := Measure.IsCondKernel.isSFiniteKernel ρ ρCond hρ
   have := Measure.sigmaFinite_fst_compProd (μ := ρ)
-    (κ := (Kernel.id ×ₖ ρCond).comap Prod.fst measurable_fst)
-    (ae_of_all _ fun _ ↦ measure_ne_top _ _)
+    (κ := (Kernel.id ×ₖ ρCond).comap Prod.fst measurable_fst) (by
+      filter_upwards [Measure.IsCondKernel.ae_apply_univ_ne_top (ρCond := ρCond)] with p hp
+      rwa [id_prod_comap_fst_apply, Measure.map_apply measurable_prodMk_left .univ,
+        Set.preimage_univ])
   exact mhAcceptance_ae_eq_one isReversible_id_prod_comap_fst
 
 /-- The hypotheses of `mhAcceptance_id_prod_comap_fst_ae_eq_one` hold together: for a product
@@ -121,6 +129,50 @@ example {μ : Measure α} {ν : Measure β} [SigmaFinite μ] [IsProbabilityMeasu
   have : (μ.prod ν).IsCondKernel (Kernel.const α ν) :=
     ⟨by rw [Measure.fst_prod, Measure.compProd_const]⟩
   exact mhAcceptance_id_prod_comap_fst_ae_eq_one
+
+/-- Without σ-finiteness of `ρ`, `mhAcceptance_id_prod_comap_fst_ae_eq_one` is a statement about
+an unspecified value of `rnDeriv`: on `Unit × Unit`, `Kernel.const Unit δ` is a conditional kernel
+of `ρ = ∞ • δ`, which is not σ-finite; for the update `κ` of the second coordinate, the proposed
+flow `ν = ρ ⊗ₘ κ` is `∞ • δ`, the conclusion is `1 ≤ ν.rnDeriv ν (((), ()), ((), ()))`, and every
+positive constant is the density of a Lebesgue decomposition of `ν` with respect to itself. -/
+example {ρ : Measure (Unit × Unit)} (hρ : ρ = ∞ • Measure.dirac ((), ()))
+    {κ : Kernel (Unit × Unit) (Unit × Unit)}
+    (hκ : κ = (Kernel.id ×ₖ Kernel.const Unit (Measure.dirac ())).comap Prod.fst measurable_fst) :
+    ρ.IsCondKernel (Kernel.const Unit (Measure.dirac ())) ∧ ¬ SigmaFinite ρ ∧
+    (Function.uncurry (ρ.mhAcceptance κ) =ᵐ[ρ ⊗ₘ κ] (fun _ ↦ 1) ↔
+      1 ≤ (ρ ⊗ₘ κ).rnDeriv (ρ ⊗ₘ κ) (((), ()), ((), ()))) ∧
+    ∀ c : ℝ≥0∞, c ≠ 0 → (0 : Measure ((Unit × Unit) × (Unit × Unit))) ⟂ₘ ρ ⊗ₘ κ ∧
+      ρ ⊗ₘ κ = 0 + (ρ ⊗ₘ κ).withDensity fun _ ↦ c := by
+  subst hρ hκ
+  have hcond : (∞ • Measure.dirac ((), ()) : Measure (Unit × Unit)).IsCondKernel
+      (Kernel.const Unit (Measure.dirac ())) := ⟨by
+    refine Measure.ext fun s _ ↦ ?_
+    rcases s.eq_empty_or_nonempty with rfl | hne
+    · simp
+    rw [hne.eq_univ, Measure.compProd_apply_univ, Measure.fst_univ]⟩
+  have hν : (∞ • Measure.dirac ((), ()) : Measure (Unit × Unit)) ⊗ₘ
+      (Kernel.id ×ₖ Kernel.const Unit (Measure.dirac ())).comap Prod.fst measurable_fst =
+        ∞ • Measure.dirac (((), ()), ((), ())) := by
+    refine Measure.ext fun s _ ↦ ?_
+    rcases s.eq_empty_or_nonempty with rfl | hne
+    · simp
+    rw [hne.eq_univ, Measure.compProd_apply_univ]
+    simp
+  have hswap : ((∞ • Measure.dirac ((), ()) : Measure (Unit × Unit)) ⊗ₘ
+      (Kernel.id ×ₖ Kernel.const Unit (Measure.dirac ())).comap Prod.fst measurable_fst).map
+        Prod.swap = (∞ • Measure.dirac ((), ()) : Measure (Unit × Unit)) ⊗ₘ
+      (Kernel.id ×ₖ Kernel.const Unit (Measure.dirac ())).comap Prod.fst measurable_fst := by
+    rw [hν, Measure.map_smul, Measure.map_dirac' measurable_swap]
+    exact measurable_swap.aemeasurable
+  refine ⟨hcond, fun h ↦ ?_, ?_, fun c hc ↦ ⟨Measure.MutuallySingular.zero_left, ?_⟩⟩
+  · have := Measure.sigmaFinite_iff_measure_singleton_lt_top.1 h ((), ())
+    simp at this
+  · simp only [Function.uncurry_def, Measure.mhAcceptance]
+    rw [hswap, inf_idem, Filter.EventuallyEq, ae_iff_of_countable]
+    refine ⟨fun h ↦ min_eq_left_iff.1 (h (((), ()), ((), ())) (by rw [hν]; simp)),
+      fun h x _ ↦ ?_⟩
+    exact min_eq_left h
+  · rw [zero_add, MeasureTheory.withDensity_const, hν, smul_smul, ENNReal.mul_top hc]
 
 end Gibbs
 

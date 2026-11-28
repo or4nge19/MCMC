@@ -35,8 +35,8 @@ Open the folder in VS Code for interactive proofs.
     - stochastic/sampling: `Stochastic.lean`
 - `MCMC/ToMathlib/Probability/Kernel/`: Doeblin and Harris on a measurable space; reversible
   kernels, accept–reject kernels and the Metropolis–Hastings acceptance, random walks, Gibbs
-  updates (`Invariance`, `AcceptReject`, `RandomWalk`, `Proper`, `Posterior`; counterexamples in
-  `Reversible`)
+  updates (`Invariance`, `AcceptReject`, `RandomWalk`, `Proper`, `Posterior`,
+  `Disintegration/Basic`; counterexamples in `Reversible`)
 - `MCMC/Samplers/Metropolis.lean`: random-walk Metropolis, preconditioned Crank–Nicolson, and the
   Gibbs update of one coordinate as a Metropolis–Hastings step of acceptance `1`
 - `MCMC/Samplers/Independent.lean`: the independent Metropolis–Hastings sampler, uniformly ergodic

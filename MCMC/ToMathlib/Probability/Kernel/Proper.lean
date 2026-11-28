@@ -170,9 +170,14 @@ theorem isProper_id_prod_comap_fst (κ : Kernel α β) [IsSFiniteKernel κ] :
 
 /-- A measure on a product is invariant under the update of the second coordinate by its
 conditional kernel. -/
-theorem invariant_id_prod_comap_fst {ρ : Measure (α × β)} {ρCond : Kernel α β} [SFinite ρ]
-    [IsSFiniteKernel ρCond] [ρ.IsCondKernel ρCond] :
+theorem invariant_id_prod_comap_fst {ρ : Measure (α × β)} {ρCond : Kernel α β}
+    [ρ.IsCondKernel ρCond] :
     ((Kernel.id ×ₖ ρCond).comap Prod.fst measurable_fst).Invariant ρ := by
+  by_cases hρ : ρ = 0
+  · subst hρ
+    exact Measure.bind_zero_left _
+  have : SFinite ρ := ρ.disintegrate ρCond ▸ inferInstance
+  have := Measure.IsCondKernel.isSFiniteKernel ρ ρCond hρ
   refine Measure.ext fun s hs ↦ ?_
   rw [Measure.bind_apply hs (Kernel.aemeasurable _)]
   simp_rw [id_prod_comap_fst_apply, Measure.map_apply measurable_prodMk_left hs]
@@ -184,10 +189,14 @@ theorem invariant_id_prod_comap_fst {ρ : Measure (α × β)} {ρCond : Kernel �
 
 /-- **The Gibbs update of one coordinate is reversible**: for a conditional kernel `ρCond` of
 `ρ`, the kernel `(a, b) ↦ δ_a ⊗ ρCond a` is `ρ`-reversible. -/
-theorem isReversible_id_prod_comap_fst {ρ : Measure (α × β)} {ρCond : Kernel α β} [SFinite ρ]
-    [IsSFiniteKernel ρCond] [ρ.IsCondKernel ρCond] :
-    ((Kernel.id ×ₖ ρCond).comap Prod.fst measurable_fst).IsReversible ρ :=
-  (isProper_id_prod_comap_fst ρCond).isReversible_comap_id measurable_fst.comap_le
+theorem isReversible_id_prod_comap_fst {ρ : Measure (α × β)} {ρCond : Kernel α β}
+    [ρ.IsCondKernel ρCond] :
+    ((Kernel.id ×ₖ ρCond).comap Prod.fst measurable_fst).IsReversible ρ := by
+  by_cases hρ : ρ = 0
+  · subst hρ
+    exact fun s t _ _ ↦ by simp
+  have := Measure.IsCondKernel.isSFiniteKernel ρ ρCond hρ
+  exact (isProper_id_prod_comap_fst ρCond).isReversible_comap_id measurable_fst.comap_le
     invariant_id_prod_comap_fst
 
 /-- The hypotheses of `isReversible_id_prod_comap_fst` hold together: for a product measure

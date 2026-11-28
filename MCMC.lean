@@ -94,6 +94,7 @@ import MCMC.ToMathlib.Probability.Kernel.Composition.CompMap
 import MCMC.ToMathlib.Probability.Kernel.Composition.IntegralCompProd
 import MCMC.ToMathlib.Probability.Kernel.Composition.MeasureCompProd
 import MCMC.ToMathlib.Probability.Kernel.Contraction
+import MCMC.ToMathlib.Probability.Kernel.Disintegration.Basic
 import MCMC.ToMathlib.Probability.Kernel.Doeblin
 import MCMC.ToMathlib.Probability.Kernel.Harris
 import MCMC.ToMathlib.Probability.Kernel.Invariance
