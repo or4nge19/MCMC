@@ -40,10 +40,11 @@ A third counterexample, the orbit-counting kernel of an irrational rotation of t
 * `exists_isReversible_acceptReject_not_ae_le_mhAcceptance_lintegral_eq_top`: on the circle, with
   an irrational rotation, this kernel shows that finiteness of the accepted mass is needed in the
   maximality of the Metropolis–Hastings acceptance
-  (`ae_le_mhAcceptance_of_isReversible_acceptReject`); the two `example`s after it show that
+  (`ae_le_mhAcceptance_of_isReversible_acceptReject`); the `example`s after it show that
   σ-finiteness of the first marginal is needed in `mhAcceptance_withDensity_ae_eq_min_one_div` and
   cannot be weakened to that of `π ⊗ₘ κ` in `isReversible_iff_map_swap_compProd` and in
-  `mhAcceptance_ae_eq_one`.
+  `mhAcceptance_ae_eq_one`, and that finiteness of the accepted mass is needed in
+  `isReversible_acceptReject_iff_map_swap`.
 
 Staged for Mathlib's `Counterexamples/` (new file): the Gaussian measure is the only reason for the
 import of `Mathlib.Probability.Distributions.Gaussian.Real`, and the rotation of the circle for
@@ -216,9 +217,9 @@ theorem ae_sum_deterministic_iterate_eq_zero (hT : MeasurePreserving T μ μ) {t
   rw [sum_deterministic_iterate_apply hT.measurable x ht]
   exact ENNReal.tsum_eq_zero.2 fun n ↦ indicator_of_notMem (show T^[n] x ∉ t from hx n) _
 
-/-- **A reversible kernel whose flow is σ-finite and not invariant under the swap.** For an
-ergodic map `T` of a finite measure space, the kernel `x ↦ ∑ n, δ_{T^[n] x}` is `μ`-reversible:
-the flow from `s` to `t` is `∞` if both sets have positive measure and `0` otherwise. -/
+/-- **The orbit-counting kernel of an ergodic map is reversible.** For an ergodic map `T` of a
+finite measure space, the kernel `x ↦ ∑ n, δ_{T^[n] x}` is `μ`-reversible: the flow from `s` to
+`t` is `∞` if both sets have positive measure and `0` otherwise. -/
 theorem isReversible_sum_deterministic_iterate [IsFiniteMeasure μ] (hT : Ergodic T μ) :
     (Kernel.sum fun n : ℕ ↦ Kernel.deterministic T^[n] (hT.measurable.iterate n)).IsReversible
       μ := by
@@ -350,9 +351,7 @@ example : ∃ (π : Measure (AddCircle (1 : ℝ))) (Q : Kernel (AddCircle (1 : �
     measurable_const hfin (ae_of_all _ fun _ ↦ le_rfl) hrev)⟩
 
 /-- The same data show that σ-finiteness of the first marginal is needed in
-`mhAcceptance_withDensity_ae_eq_min_one_div` (with `f = 1`), and that in
-`isReversible_iff_map_swap_compProd` it cannot be weakened to σ-finiteness of `π ⊗ₘ κ`, even for
-a finite `π`. -/
+`mhAcceptance_withDensity_ae_eq_min_one_div` (with `f = 1`). -/
 example : ∃ (μ : Measure (AddCircle (1 : ℝ))) (Q : Kernel (AddCircle (1 : ℝ)) (AddCircle (1 : ℝ)))
     (_ : IsSFiniteKernel Q), IsFiniteMeasure μ ∧ Q.IsReversible μ ∧ SigmaFinite (μ ⊗ₘ Q) ∧
       ¬ SigmaFinite (μ ⊗ₘ Q).fst := by
@@ -369,7 +368,9 @@ example : ∃ (μ : Measure (AddCircle (1 : ℝ))) (Q : Kernel (AddCircle (1 : �
 
 /-- Finiteness of the accepted mass is needed in `isReversible_acceptReject_iff_map_swap`: for the
 same data the accepted flow `π ⊗ₘ Q` is σ-finite, the accept–reject kernel of the acceptance `1`
-is `π`-reversible, and the accepted flow is not invariant under the swap. -/
+is `π`-reversible, and the accepted flow is not invariant under the swap. So in
+`isReversible_iff_map_swap_compProd` σ-finiteness of the first marginal cannot be weakened to
+σ-finiteness of `π ⊗ₘ κ`, even for a finite `π`. -/
 example : ∃ (π : Measure (AddCircle (1 : ℝ))) (Q : Kernel (AddCircle (1 : ℝ)) (AddCircle (1 : ℝ)))
     (_ : IsSFiniteKernel Q), IsFiniteMeasure π ∧
       SigmaFinite ((π ⊗ₘ Q).withDensity (Function.uncurry fun _ _ ↦ 1)) ∧

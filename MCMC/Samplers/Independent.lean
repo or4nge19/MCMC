@@ -31,9 +31,12 @@ at rate `(1 - 1/M)ⁿ` from every initial law.
 
 * C. P. Robert, G. Casella, *Monte Carlo Statistical Methods*, 2nd ed., Springer (2004),
   Theorem 7.8 with (7.8) (pp. 276–277), first half: uniform ergodicity when the density of the
-  target with respect to the proposal is bounded by `M`. Their bound `2 (1 - 1/M)ⁿ` is the bound
-  here in their norm (`2 sup_A`, the first line of (7.9)); the minorization is in their proof
-  (p. 277). The converse half (no geometric ergodicity for an unbounded density) is not here.
+  target with respect to the proposal is bounded by `M`. Their (7.8), `2 (1 - 1/M)ⁿ`, is stated in
+  the total variation norm of p. 231, `sup_A |μ₁(A) - μ₂(A)|`; the bound here is half of it in
+  that norm, and equals it in the norm `2 sup_A` of the first line of (7.9). Their (7.7) bounds
+  `f/g` on the support of `f`, which is `w ≤ M` at every point for `w = f/g` set to `0` off that
+  support. The minorization is in their proof (p. 277). The converse half (no geometric
+  ergodicity for an unbounded density) is not here.
 -/
 
 @[expose] public section

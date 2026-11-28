@@ -51,7 +51,8 @@ positivity is involved.
   `min 1 (f y / f x)`.
 * `mhAcceptance_ae_eq_one_iff`, `mhAcceptance_ae_eq_one`: for a σ-finite proposed flow, the
   Metropolis–Hastings acceptance is `1` almost everywhere iff the flow is invariant under the
-  swap; a proposal reversible for the target is always accepted.
+  swap; a proposal reversible for the target is always accepted when the first marginal of the
+  flow is σ-finite.
 * For each hypothesis that cannot be dropped, a counterexample (`exists_…`).
 
 Staged for `Mathlib/Probability/Kernel/AcceptReject.lean` (new file). Searched on 2026-11-26 in
