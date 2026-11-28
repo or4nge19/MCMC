@@ -103,10 +103,12 @@ theorem not_isReversible_map_cos_smul_add_sin_smul_gaussianReal_one :
       (gaussianReal 1 1)).map fun p : ℝ × ℝ ↦ Real.cos Real.pi • p.1 + Real.sin Real.pi • p.2)
       hF (Kernel.map_prod_const_apply hF _) _,
     Measure.snd_map_prodMk measurable_fst (by fun_prop)] at hinv
-  rw [show (fun p : ℝ × ℝ ↦ Real.cos Real.pi • p.1 + Real.sin Real.pi • p.2) =
-      (fun x ↦ -x) ∘ Prod.fst by funext p; simp,
-    ← Measure.map_map (by fun_prop) measurable_fst, Measure.map_fst_prod, measure_univ, one_smul,
-    gaussianReal_map_neg] at hinv
+  have hneg : (fun p : ℝ × ℝ ↦ Real.cos Real.pi • p.1 + Real.sin Real.pi • p.2) =
+      (fun x ↦ -x) ∘ Prod.fst := by
+    funext p
+    simp
+  rw [hneg, ← Measure.map_map (by fun_prop) measurable_fst, Measure.map_fst_prod, measure_univ,
+    one_smul, gaussianReal_map_neg] at hinv
   have := congrArg (fun μ : Measure ℝ ↦ ∫ x, x ∂μ) hinv
   simp only [integral_id_gaussianReal] at this
   norm_num at this
@@ -153,6 +155,11 @@ theorem isReversible_gaussianReal_ar {a : ℝ} (ha : |a| < 1) (v : ℝ≥0) :
     rw [← NNReal.coe_le_coe]
     simpa [sq_abs] using ha2.le
   have hne : (1 : ℝ) - a ^ 2 ≠ 0 := by linarith
+  have hcomp : ∀ x : ℝ, (fun p : ℝ × ℝ ↦ Real.cos (Real.arccos a) • p.1 +
+      Real.sin (Real.arccos a) • p.2) ∘ Prod.mk x =
+        (Real.cos (Real.arccos a) * x + ·) ∘ (Real.sin (Real.arccos a) * ·) := fun x ↦ by
+    funext w
+    simp [smul_eq_mul]
   have hK : (Kernel.id ×ₖ Kernel.const ℝ (gaussianReal 0 v)).map
       (fun p : ℝ × ℝ ↦ a * p.1 + p.2) = (Kernel.id ×ₖ Kernel.const ℝ
         (gaussianReal 0 (v / (1 - ‖a‖₊ ^ 2)))).map fun p : ℝ × ℝ ↦
@@ -160,10 +167,7 @@ theorem isReversible_gaussianReal_ar {a : ℝ} (ha : |a| < 1) (v : ℝ≥0) :
     ext x : 1
     rw [Kernel.map_prod_const_gaussianReal_apply, Kernel.map_apply _ (by fun_prop),
       Kernel.prod_apply, Kernel.id_apply, Kernel.const_apply, Measure.dirac_prod,
-      Measure.map_map (by fun_prop) measurable_prodMk_left,
-      show (fun p : ℝ × ℝ ↦ Real.cos (Real.arccos a) • p.1 + Real.sin (Real.arccos a) • p.2) ∘
-        Prod.mk x = (Real.cos (Real.arccos a) * x + ·) ∘ (Real.sin (Real.arccos a) * ·) by
-          funext w; simp [smul_eq_mul],
+      Measure.map_map (by fun_prop) measurable_prodMk_left, hcomp x,
       ← Measure.map_map (by fun_prop) (by fun_prop), gaussianReal_map_const_mul,
       gaussianReal_map_const_add, Real.cos_arccos h1 h2]
     congr 1
@@ -191,9 +195,10 @@ theorem not_isReversible_gaussianReal_ar_one :
     congr 1
     funext w
     simp
+  have hv : (1 : ℝ≥0) / (1 - ‖(1 : ℝ)‖₊ ^ 2) = 0 := by simp
   intro h
   have h1 := h (measurableSet_singleton 0) MeasurableSet.univ
-  rw [show (1 : ℝ≥0) / (1 - ‖(1 : ℝ)‖₊ ^ 2) = 0 by simp, gaussianReal_zero_var, lintegral_singleton,
+  rw [hv, gaussianReal_zero_var, lintegral_singleton,
     Measure.restrict_univ, lintegral_dirac, hK,
     Measure.map_apply (by fun_prop) MeasurableSet.univ,
     Measure.map_apply (by fun_prop) (measurableSet_singleton 0)] at h1

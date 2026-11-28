@@ -162,11 +162,12 @@ theorem isProper_id_prod_comap_fst (κ : Kernel α β) [IsSFiniteKernel κ] :
   · have h1 : Prod.mk x.1 ⁻¹' (A ∩ Prod.fst ⁻¹' B₀) = Prod.mk x.1 ⁻¹' A := by
       ext b
       simp [h]
-    rw [h1, indicator_of_mem (show x ∈ Prod.fst ⁻¹' B₀ from h), Pi.one_apply, one_mul]
+    rw [h1, indicator_of_mem (mem_preimage.2 h : x ∈ Prod.fst ⁻¹' B₀), Pi.one_apply, one_mul]
   · have h1 : Prod.mk x.1 ⁻¹' (A ∩ Prod.fst ⁻¹' B₀) = ∅ := by
       ext b
       simp [h]
-    rw [h1, measure_empty, indicator_of_notMem (show x ∉ Prod.fst ⁻¹' B₀ from h), zero_mul]
+    rw [h1, measure_empty, indicator_of_notMem (mem_preimage.not.2 h : x ∉ Prod.fst ⁻¹' B₀),
+      zero_mul]
 
 /-- A measure on a product is invariant under the update of the second coordinate by its
 conditional kernel. -/
@@ -216,9 +217,12 @@ theorem exists_invariant_not_isReversible :
       ¬ κ.IsReversible Measure.count := by
   refine ⟨Kernel.deterministic (· + 1) (measurable_of_countable _), inferInstance, ?_, fun h ↦ ?_⟩
   · refine Measure.ext_iff_singleton.2 fun y ↦ ?_
+    have hpre : (· + 1 : Fin 3 → Fin 3) ⁻¹' {y} = {y - 1} := by
+      ext x
+      simp only [mem_preimage, mem_singleton_iff]
+      exact eq_sub_iff_add_eq.symm
     rw [Measure.deterministic_comp_eq_map, Measure.map_apply (measurable_of_countable _)
-      (measurableSet_singleton y), show (· + 1 : Fin 3 → Fin 3) ⁻¹' {y} = {y - 1} by
-        ext x; simp only [mem_preimage, mem_singleton_iff]; exact eq_sub_iff_add_eq.symm]
+      (measurableSet_singleton y), hpre]
     simp
   have h1 := h (measurableSet_singleton 0) (measurableSet_singleton 1)
   simp [Kernel.deterministic_apply] at h1

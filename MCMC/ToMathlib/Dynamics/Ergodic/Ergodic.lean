@@ -30,10 +30,11 @@ often, from almost every point. -/
 theorem Ergodic.ae_frequently_iterate_mem {X : Type*} {mX : MeasurableSpace X} {μ : Measure X}
     [IsFiniteMeasure μ] {T : X → X} (hT : Ergodic T μ) {t : Set X} (ht : MeasurableSet t)
     (h0 : μ t ≠ 0) : ∀ᵐ x ∂μ, ∃ᶠ n in atTop, T^[n] x ∈ t := by
+  have hlim : {x | ∃ᶠ n in atTop, T^[n] x ∈ t} = limsup (fun n ↦ T^[n] ⁻¹' t) atTop :=
+    Set.ext fun x ↦ (mem_limsup_iff_frequently_mem (s := fun n ↦ T^[n] ⁻¹' t) (𝓕 := atTop)
+      (a := x)).symm
   have hm : MeasurableSet {x | ∃ᶠ n in atTop, T^[n] x ∈ t} := by
-    rw [show {x | ∃ᶠ n in atTop, T^[n] x ∈ t} = limsup (fun n ↦ T^[n] ⁻¹' t) atTop from
-      Set.ext fun x ↦ (mem_limsup_iff_frequently_mem (s := fun n ↦ T^[n] ⁻¹' t) (𝓕 := atTop)
-        (a := x)).symm]
+    rw [hlim]
     exact MeasurableSet.measurableSet_limsup fun n ↦ hT.measurable.iterate n ht
   have hshift : ∀ x, (∃ᶠ n in atTop, T^[n] (T x) ∈ t) ↔ ∃ᶠ n in atTop, T^[n] x ∈ t := fun x ↦
     calc (∃ᶠ n in atTop, T^[n] (T x) ∈ t) ↔ ∃ᶠ n in map (· + 1) atTop, T^[n] x ∈ t :=

@@ -108,11 +108,12 @@ theorem exists_compProd_prod_eq_zero_iff_and_not_absolutelyContinuous :
   · rw [hκ₀, Measure.smul_apply, Measure.smul_apply, smul_eq_mul, smul_eq_mul, mul_eq_zero,
       mul_eq_zero, hrect hs ht, hrect ht hs]
     exact or_congr_right or_comm
+  have hne : ∀ a : ℝ, a - 1 ≠ a + 1 := fun a h ↦ by linarith
   have h0 := @hac {p : ℝ × ℝ | p.2 - 1 = p.1} (by
     rw [hκ₀, Measure.map_smul _ measurable_swap.aemeasurable, Measure.smul_apply,
       Measure.map_apply measurable_swap hG, Measure.add_apply,
       Measure.prod_apply (measurable_swap hG), Measure.map_apply hgm (measurable_swap hG)]
-    simp [show ∀ a : ℝ, a - 1 ≠ a + 1 from fun a h ↦ by linarith])
+    simp [hne])
   rw [hκ₀, Measure.smul_apply, Measure.add_apply, Measure.map_apply hgm hG] at h0
   simp at h0
 
@@ -215,7 +216,7 @@ theorem ae_sum_deterministic_iterate_eq_zero (hT : MeasurePreserving T μ μ) {t
   filter_upwards [ae_all_iff.2 fun n : ℕ ↦ measure_eq_zero_iff_ae_notMem.1
     (((hT.iterate n).measure_preimage ht.nullMeasurableSet).trans h0)] with x hx
   rw [sum_deterministic_iterate_apply hT.measurable x ht]
-  exact ENNReal.tsum_eq_zero.2 fun n ↦ indicator_of_notMem (show T^[n] x ∉ t from hx n) _
+  exact ENNReal.tsum_eq_zero.2 fun n ↦ indicator_of_notMem (mem_preimage.not.1 (hx n)) _
 
 /-- **The orbit-counting kernel of an ergodic map is reversible.** For an ergodic map `T` of a
 finite measure space, the kernel `x ↦ ∑ n, δ_{T^[n] x}` is `μ`-reversible: the flow from `s` to
@@ -249,13 +250,14 @@ theorem compProd_sum_deterministic_iterate_graph [MeasurableEq X] [SFinite μ] (
     measurableSet_eq_fun measurable_snd ((hT.iterate m).comp measurable_fst)
   have hterm : ∀ x n, n ≠ m → (Prod.mk x ⁻¹' {p : X × X | p.2 = T^[m] p.1}).indicator
       (fun _ ↦ (1 : ℝ≥0∞)) (T^[n] x) = 0 := fun x n hn ↦
-    indicator_of_notMem (show T^[n] x ∉ Prod.mk x ⁻¹' {p : X × X | p.2 = T^[m] p.1} from
-      fun h ↦ hn (@hinj x n m h)) _
+    indicator_of_notMem (fun h ↦ hn (@hinj x n m h) :
+      T^[n] x ∉ Prod.mk x ⁻¹' {p : X × X | p.2 = T^[m] p.1}) _
   rw [Measure.compProd_apply hG]
   refine (lintegral_congr fun x ↦ ?_).trans lintegral_one
   rw [sum_deterministic_iterate_apply hT x (measurable_prodMk_left hG),
     tsum_eq_single m fun n hn ↦ hterm x n hn]
-  exact indicator_of_mem (show T^[m] x ∈ Prod.mk x ⁻¹' {p : X × X | p.2 = T^[m] p.1} from rfl) _
+  exact indicator_of_mem
+    (mem_preimage.2 rfl : T^[m] x ∈ Prod.mk x ⁻¹' {p : X × X | p.2 = T^[m] p.1}) _
 
 /-- For a map `T` with no periodic point and a finite measure `μ`, the flow of the kernel
 `x ↦ ∑ n, δ_{T^[n] x}` is σ-finite: it is carried by the graphs of the iterates, each of mass
@@ -272,8 +274,8 @@ theorem sigmaFinite_compProd_sum_deterministic_iterate [MeasurableEq X] [IsFinit
     rw [sum_deterministic_iterate_apply hT x
       (measurable_prodMk_left (MeasurableSet.iUnion hG).compl)]
     exact ENNReal.tsum_eq_zero.2 fun n ↦ indicator_of_notMem
-      (show T^[n] x ∉ Prod.mk x ⁻¹' (⋃ m, {p : X × X | p.2 = T^[m] p.1})ᶜ from fun h ↦
-        absurd (mem_iUnion.2 ⟨n, rfl⟩ : (x, T^[n] x) ∈ ⋃ m, {p : X × X | p.2 = T^[m] p.1}) h) _
+      (fun h ↦ absurd (mem_iUnion.2 ⟨n, rfl⟩ : (x, T^[n] x) ∈ ⋃ m, {p : X × X | p.2 = T^[m] p.1})
+        h : T^[n] x ∉ Prod.mk x ⁻¹' (⋃ m, {p : X × X | p.2 = T^[m] p.1})ᶜ) _
   refine Measure.sigmaFinite_of_countable (S := insert (⋃ m, {p : X × X | p.2 = T^[m] p.1})ᶜ
     (range fun m ↦ {p : X × X | p.2 = T^[m] p.1})) ((countable_range _).insert _) ?_ ?_
   · rintro s (rfl | ⟨m, rfl⟩)
@@ -307,9 +309,9 @@ theorem not_ae_le_mhAcceptance_sum_deterministic_iterate [MeasurableEq X] [IsFin
       (Prod.mk x ⁻¹' (Prod.swap ⁻¹' {p : X × X | p.2 = T^[1] p.1})) = 0 := fun x ↦ by
     rw [sum_deterministic_iterate_apply hT x (measurable_prodMk_left (measurable_swap hG))]
     exact ENNReal.tsum_eq_zero.2 fun n ↦ indicator_of_notMem
-      (show T^[n] x ∉ Prod.mk x ⁻¹' (Prod.swap ⁻¹' {p : X × X | p.2 = T^[1] p.1}) from fun h ↦
-        (by omega : (0 : ℕ) ≠ 1 + n) (@hinj x 0 (1 + n) ((show x = T^[1] (T^[n] x) from h).trans
-          (Function.iterate_add_apply T 1 n x).symm))) _
+      (fun h ↦ (by omega : (0 : ℕ) ≠ 1 + n) (@hinj x 0 (1 + n)
+        (Eq.trans (h : x = T^[1] (T^[n] x)) (Function.iterate_add_apply T 1 n x).symm)) :
+          T^[n] x ∉ Prod.mk x ⁻¹' (Prod.swap ⁻¹' {p : X × X | p.2 = T^[1] p.1})) _
   rw [compProd_sum_deterministic_iterate_graph hT hinj 1, Measure.map_apply measurable_swap hG,
     Measure.compProd_apply (measurable_swap hG), lintegral_congr h3, lintegral_zero] at h2
   exact hμ (Measure.measure_univ_eq_zero.1 (nonpos_iff_eq_zero.1 h2))
@@ -361,7 +363,7 @@ example : ∃ (μ : Measure (AddCircle (1 : ℝ))) (Q : Kernel (AddCircle (1 : �
   refine ⟨μ, Q, hQ, hμ, hrev, hσ, fun _ ↦ hn ?_⟩
   have h := mhAcceptance_withDensity_ae_eq_min_one_div hrev (f := fun _ ↦ 1) measurable_const
     (ae_of_all _ fun _ ↦ ENNReal.one_ne_top)
-  rw [show μ.withDensity (fun _ ↦ 1) = μ from MeasureTheory.withDensity_one] at h
+  rw [MeasureTheory.withDensity_const, one_smul] at h
   filter_upwards [h] with z hz
   rw [hz]
   simp

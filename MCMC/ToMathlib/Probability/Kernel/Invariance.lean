@@ -274,7 +274,7 @@ theorem IsReversible.withDensity_iSup [IsSFiniteKernel κ] {h : ℕ → X → X 
         ((lintegral_iSup (f := fun n y ↦ h n x y) (fun n ↦ (hh n).comp measurable_prodMk_left)
           fun n m hnm y ↦ hmono x y hnm).trans
             (iSup_congr fun n ↦ (Kernel.withDensity_apply' _ (hh n) x v).symm))
-    · change κ.withDensity (h n) x v ≤ κ.withDensity (h m) x v
+    · dsimp only
       rw [Kernel.withDensity_apply' _ (hh n), Kernel.withDensity_apply' _ (hh m)]
       exact lintegral_mono fun y ↦ hmono x y hnm
   intro s t hs ht
@@ -295,7 +295,7 @@ theorem IsReversible.withDensity_simpleFunc [IsSFiniteKernel κ] (hκ : κ.IsRev
       ∑ d ∈ g.range, w (g x) d * κ x (v ∩ g ⁻¹' {d}) := fun x v hv ↦ by
     rw [Kernel.withDensity_apply' _ hm, g.setLIntegral_eq_sum_fiber _ hv]
     exact Finset.sum_congr rfl fun d _ ↦ (setLIntegral_congr_fun (hv.inter (hA d)) fun y hy ↦ by
-      rw [show g y = d from hy.2]).trans (MeasureTheory.setLIntegral_const _ _)
+      rw [mem_singleton_iff.1 (mem_preimage.1 hy.2)]).trans (MeasureTheory.setLIntegral_const _ _)
   have key : ∀ ⦃u v : Set X⦄, MeasurableSet u → MeasurableSet v →
       ∫⁻ x in u, (κ.withDensity fun x y ↦ w (g x) (g y)) x v ∂π = ∑ c ∈ g.range,
         ∑ d ∈ g.range, w c d * ∫⁻ x in u ∩ g ⁻¹' {c}, κ x (v ∩ g ⁻¹' {d}) ∂π :=
@@ -303,7 +303,7 @@ theorem IsReversible.withDensity_simpleFunc [IsSFiniteKernel κ] (hκ : κ.IsRev
       rw [g.setLIntegral_eq_sum_fiber _ hu]
       refine Finset.sum_congr rfl fun c _ ↦ ?_
       rw [setLIntegral_congr_fun (hu.inter (hA c)) fun x hx ↦ by
-        rw [hpt x hv, show g x = c from hx.2], lintegral_finsetSum _ fun d _ ↦
+        rw [hpt x hv, mem_singleton_iff.1 (mem_preimage.1 hx.2)], lintegral_finsetSum _ fun d _ ↦
           (Kernel.measurable_coe κ (hv.inter (hA d))).const_mul _]
       exact Finset.sum_congr rfl fun d _ ↦
         lintegral_const_mul _ (Kernel.measurable_coe κ (hv.inter (hA d)))

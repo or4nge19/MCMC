@@ -26,7 +26,7 @@ omit [DecidableEq n] in
 theorem matrixToKernel_apply {P : Matrix n n ℝ} (hP : ∀ i j, 0 ≤ P i j) (i : n) {B : Set n}
     (hB : MeasurableSet B) :
     matrixToKernel P hP i B = ∑ j : n, ENNReal.ofReal (P i j) * B.indicator 1 j := by
-  change ((∑ j : n, ENNReal.ofReal (P i j) • Measure.dirac j) : Measure n) B = _
+  simp only [matrixToKernel, Kernel.ofFunOfCountable, Kernel.coe_mk]
   simp [hB, Measure.dirac_apply']
 
 omit [DecidableEq n] in
@@ -34,7 +34,7 @@ omit [DecidableEq n] in
 theorem matrixToKernel_singleton {P : Matrix n n ℝ} (hP : ∀ i j, 0 ≤ P i j) (i j : n) :
     matrixToKernel P hP i {j} = ENNReal.ofReal (P i j) := by
   classical
-  change ((∑ k : n, ENNReal.ofReal (P i k) • Measure.dirac k) : Measure n) {j} = _
+  simp only [matrixToKernel, Kernel.ofFunOfCountable, Kernel.coe_mk]
   simp [Measure.dirac_apply', Pi.single_apply]
 
 open scoped ENNReal
@@ -56,7 +56,7 @@ instance isFiniteKernel_matrixToKernel (P : Matrix n n ℝ) (hP : ∀ i j, 0 ≤
     IsFiniteKernel (matrixToKernel P hP) :=
   ⟨⟨∑ i, ∑ j, ENNReal.ofReal (P i j), ENNReal.sum_lt_top.2 fun _ _ ↦
     ENNReal.sum_lt_top.2 fun _ _ ↦ ENNReal.ofReal_lt_top, fun i ↦ by
-      change ((∑ k : n, ENNReal.ofReal (P i k) • Measure.dirac k) : Measure n) Set.univ ≤ _
+      simp only [matrixToKernel, Kernel.ofFunOfCountable, Kernel.coe_mk]
       simpa using Finset.single_le_sum (f := fun i ↦ ∑ j, ENNReal.ofReal (P i j))
         (fun _ _ ↦ zero_le) (Finset.mem_univ i)⟩⟩
 
@@ -83,8 +83,10 @@ theorem isReversible_iff_kernel_reversible (P : Matrix n n ℝ) (π : stdSimplex
     IsReversible P π ↔ Kernel.IsReversible (matrixToKernel P hP) (vecToMeasure π) := by
   rw [Kernel.isReversible_iff_map_swap_compProd, Measure.ext_iff_singleton, Prod.forall]
   refine forall_congr' fun i ↦ forall_congr' fun j ↦ ?_
+  have hswap : Prod.swap ⁻¹' {(i, j)} = {(j, i)} :=
+    Set.ext fun p ↦ by simp [Prod.ext_iff, and_comm]
   rw [Measure.map_apply measurable_swap (measurableSet_singleton _),
-    show Prod.swap ⁻¹' {(i, j)} = {(j, i)} from Set.ext fun p ↦ by simp [Prod.ext_iff, and_comm],
+    hswap,
     Measure.compProd_apply_singleton, Measure.compProd_apply_singleton, vecToMeasure_singleton,
     vecToMeasure_singleton, matrixToKernel_singleton, matrixToKernel_singleton,
     ← ENNReal.ofReal_mul (π.property.1 _), ← ENNReal.ofReal_mul (π.property.1 _),
@@ -96,7 +98,7 @@ theorem isReversible_iff_kernel_reversible (P : Matrix n n ℝ) (π : stdSimplex
 instance matrixToKernel_isMarkov (P : Matrix n n ℝ) (hP : IsStochastic P) :
     IsMarkovKernel (matrixToKernel P hP.1) :=
   ⟨fun i ↦ ⟨by
-    change ((∑ j : n, ENNReal.ofReal (P i j) • Measure.dirac j) : Measure n) Set.univ = 1
+    simp only [matrixToKernel, Kernel.ofFunOfCountable, Kernel.coe_mk]
     simp [← ENNReal.ofReal_sum_of_nonneg fun j _ ↦ hP.1 i j, hP.2 i]⟩⟩
 
 omit [DecidableEq n] in

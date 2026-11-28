@@ -84,7 +84,7 @@ theorem abs_measureReal_acceptReject_const_pow_sub_le {γ : Measure X} [IsProbab
       (γ.withDensity w).real s| ≤ (1 - (M⁻¹ : ℝ≥0)) ^ n := by
   have := isMarkovKernel_acceptReject_const (γ := γ) hw
   have hM : M ≠ 0 := fun h ↦ IsProbabilityMeasure.ne_zero (γ.withDensity w) (by
-    rw [show w = 0 from funext fun x ↦ nonpos_iff_eq_zero.1 ((hwM x).trans_eq (by simp [h])),
+    rw [funext (f := w) (g := 0) fun x ↦ nonpos_iff_eq_zero.1 ((hwM x).trans_eq (by simp [h])),
       MeasureTheory.withDensity_zero])
   have hmin : ∀ x, (M⁻¹ : ℝ≥0) • γ.withDensity w ≤
       acceptReject (Kernel.const X γ) (fun x y ↦ min 1 (w y / w x)) x := fun x ↦
@@ -101,7 +101,7 @@ example {γ μ : Measure X} [IsProbabilityMeasure γ] [IsProbabilityMeasure μ] 
     |(((acceptReject (Kernel.const X γ) fun _ _ ↦ min 1 ((1 : ℝ≥0∞) / 1)) ^ n) ∘ₘ μ).real s -
       (γ.withDensity fun _ ↦ 1).real s| ≤ (1 - ((2 : ℝ≥0)⁻¹ : ℝ≥0)) ^ n := by
   have : IsProbabilityMeasure (γ.withDensity fun _ ↦ 1) := by
-    rw [show γ.withDensity (fun _ ↦ 1) = γ from MeasureTheory.withDensity_one]
+    rw [MeasureTheory.withDensity_const, one_smul]
     infer_instance
   exact abs_measureReal_acceptReject_const_pow_sub_le (w := fun _ ↦ 1) measurable_const
     (fun _ ↦ by norm_num) n hs

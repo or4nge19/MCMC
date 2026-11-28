@@ -96,13 +96,12 @@ theorem sigmaFinite_fst_compProd_iff [SFinite μ] [ProbabilityTheory.IsSFiniteKe
   have heq : (fun a ↦ κ a univ) =ᵐ[μ]
       (fun a ↦ ∫⁻ b, g (a, b) ∂κ a) * fun a ↦ κ a univ / ∫⁻ b, g (a, b) ∂κ a := by
     filter_upwards [ae_lt_top hG hGint] with a ha
-    change κ a univ = (∫⁻ b, g (a, b) ∂κ a) * (κ a univ / ∫⁻ b, g (a, b) ∂κ a)
     rcases eq_or_ne (∫⁻ b, g (a, b) ∂κ a) 0 with h0 | h0
     · simp [hzero a h0]
     · exact (ENNReal.mul_div_cancel h0 ha.ne).symm
   have := isFiniteMeasure_withDensity hGint
-  rw [fst_compProd_eq_withDensity, withDensity_congr_ae heq, withDensity_mul _ hG
-    (show Measurable fun a ↦ κ a univ / ∫⁻ b, g (a, b) ∂κ a from hm.div hG)]
+  rw [fst_compProd_eq_withDensity, withDensity_congr_ae heq,
+    withDensity_mul _ (g := fun a ↦ κ a univ / ∫⁻ b, g (a, b) ∂κ a) hG (hm.div hG)]
   exact SigmaFinite.withDensity_of_ne_top
     ((ae_withDensity_iff hG).2 (h.mono fun a ha h0 ↦ ENNReal.div_ne_top ha h0))
 

@@ -175,8 +175,7 @@ theorem isReversible_acceptReject_iff_map_swap_of_sigmaFinite [IsSFiniteKernel Q
       ((π ⊗ₘ Q).withDensity (Function.uncurry a)).map Prod.swap =
         (π ⊗ₘ Q).withDensity (Function.uncurry a) := by
   have hσ : SigmaFinite ((π ⊗ₘ Q).withDensity (Function.uncurry a)) := by
-    change SigmaFinite ((π ⊗ₘ Q).withDensity fun p ↦ a p.1 p.2)
-    rw [← Measure.compProd_withDensity ha]
+    rw [Function.uncurry_def, ← Measure.compProd_withDensity ha]
     exact Measure.sigmaFinite_compProd (by
       filter_upwards [ha_fin] with x hx
       rwa [Kernel.withDensity_apply' _ ha, Measure.restrict_univ])
@@ -271,19 +270,17 @@ theorem isReversible_acceptReject_of_ae_eq_mhAcceptance [SFinite π] [IsSFiniteK
     (h : Function.uncurry a =ᵐ[π ⊗ₘ Q] Function.uncurry (π.mhAcceptance Q)) :
     (acceptReject Q a).IsReversible π := by
   refine isReversible_acceptReject_iff.2 (IsReversible.of_map_swap_compProd ?_)
-  rw [Measure.compProd_withDensity ha]
-  change ((π ⊗ₘ Q).withDensity (Function.uncurry a)).map Prod.swap =
-    (π ⊗ₘ Q).withDensity (Function.uncurry a)
-  rw [MeasureTheory.withDensity_congr_ae h]
+  rw [Measure.compProd_withDensity ha, ← Function.uncurry_def a,
+    MeasureTheory.withDensity_congr_ae h]
   by_cases hL : ((π ⊗ₘ Q) ⊓ (π ⊗ₘ Q).map Prod.swap).HaveLebesgueDecomposition (π ⊗ₘ Q)
-  · have hswap := (MeasurableEquiv.prodComm : X × X ≃ᵐ X × X).measurableEmbedding.map_inf (π ⊗ₘ Q)
-      ((π ⊗ₘ Q).map Prod.swap)
-    rw [show ⇑(MeasurableEquiv.prodComm : X × X ≃ᵐ X × X) = Prod.swap from rfl,
-      Measure.map_map measurable_swap measurable_swap, Prod.swap_swap_eq, Measure.map_id] at hswap
+  · have hemb : MeasurableEmbedding (Prod.swap : X × X → X × X) :=
+      (MeasurableEquiv.prodComm : X × X ≃ᵐ X × X).measurableEmbedding
+    have hswap := hemb.map_inf (π ⊗ₘ Q) ((π ⊗ₘ Q).map Prod.swap)
+    rw [Measure.map_map measurable_swap measurable_swap, Prod.swap_swap_eq, Measure.map_id] at hswap
     rw [withDensity_mhAcceptance, hswap, inf_comm]
-  · rw [show Function.uncurry (π.mhAcceptance Q) = 0 from
-      funext fun p ↦ π.mhAcceptance_of_not_haveLebesgueDecomposition hL p.1 p.2,
-      MeasureTheory.withDensity_zero, Measure.map_zero]
+  · have h0 : Function.uncurry (π.mhAcceptance Q) = 0 :=
+      funext fun p ↦ π.mhAcceptance_of_not_haveLebesgueDecomposition hL p.1 p.2
+    rw [h0, MeasureTheory.withDensity_zero, Measure.map_zero]
 
 /-- **Metropolis–Hastings.** The accept–reject kernel of the Metropolis–Hastings acceptance is
 `π`-reversible, for every s-finite `π` and every s-finite proposal. -/
@@ -313,14 +310,12 @@ theorem ae_le_mhAcceptance_of_isReversible_acceptReject [IsSFiniteKernel Q]
     rw [Measure.compProd_withDensity ha]
     exact SigmaFinite.withDensity_of_ne_top
       (ha1.mono fun p hp ↦ (hp.trans_lt ENNReal.one_lt_top).ne)
-  have := Measure.sigmaFinite_fst_compProd_iff.2
-    ⟨hσ, show ∀ᵐ x ∂π, Q.withDensity a x univ ≠ ∞ by
-      filter_upwards [ha_fin] with x hx
-      rwa [Kernel.withDensity_apply' _ ha, Measure.restrict_univ]⟩
+  have hfin : ∀ᵐ x ∂π, Q.withDensity a x univ ≠ ∞ := by
+    filter_upwards [ha_fin] with x hx
+    rwa [Kernel.withDensity_apply' _ ha, Measure.restrict_univ]
+  have := Measure.sigmaFinite_fst_compProd_iff.2 ⟨hσ, hfin⟩
   have hsymm := (isReversible_acceptReject_iff.trans isReversible_iff_map_swap_compProd).1 h
-  rw [Measure.compProd_withDensity ha] at hsymm
-  change ((π ⊗ₘ Q).withDensity (Function.uncurry a)).map Prod.swap =
-    (π ⊗ₘ Q).withDensity (Function.uncurry a) at hsymm
+  rw [Measure.compProd_withDensity ha, ← Function.uncurry_def a] at hsymm
   have hle : (π ⊗ₘ Q).withDensity (Function.uncurry a) ≤
       (π ⊗ₘ Q).withDensity (Function.uncurry (π.mhAcceptance Q)) := by
     rw [withDensity_mhAcceptance]
@@ -384,13 +379,14 @@ theorem mhAcceptance_eq_zero_and_isReversible_acceptReject_of_compProd_eq {π : 
       simp at h01
   have ha : Measurable (Function.uncurry fun x y : Fin 3 ↦
       if x = 2 ∧ y = 2 then (1 : ℝ≥0∞) else 0) := measurable_of_countable _
+  have hind : (fun p : Fin 3 × Fin 3 ↦ if p.1 = 2 ∧ p.2 = 2 then (1 : ℝ≥0∞) else 0) =
+      ({(2, 2)} : Set (Fin 3 × Fin 3)).indicator 1 := by
+    funext p
+    rcases p with ⟨x, y⟩
+    simp [Set.indicator_apply]
   refine isReversible_acceptReject_iff.2 (IsReversible.of_map_swap_compProd ?_)
-  rw [Measure.compProd_withDensity ha,
-    show (fun p : Fin 3 × Fin 3 ↦ if p.1 = 2 ∧ p.2 = 2 then (1 : ℝ≥0∞) else 0) =
-      ({(2, 2)} : Set (Fin 3 × Fin 3)).indicator 1 by
-        funext p; rcases p with ⟨x, y⟩; simp [Set.indicator_apply],
-    withDensity_indicator_one (measurableSet_singleton _), Measure.restrict_singleton, hρ22,
-    one_smul, Measure.map_dirac' measurable_swap]
+  rw [Measure.compProd_withDensity ha, hind, withDensity_indicator_one (measurableSet_singleton _),
+    Measure.restrict_singleton, hρ22, one_smul, Measure.map_dirac' measurable_swap]
   rfl
 
 /-- σ-finiteness of `π` is needed in
@@ -564,8 +560,8 @@ theorem mhAcceptance_eq_min_one_div [MeasurableSingletonClass X] [SFinite π] [I
   calc π.mhAcceptance Q x y = min (π {x} * Q x {y}) (π {y} * Q y {x}) / (π {x} * Q x {y}) :=
         (ENNReal.eq_div_iff h0 htop).2 (by rw [mul_comm]; exact h)
     _ = min 1 (π {y} * Q y {x} / (π {x} * Q x {y})) := by
-        rw [(show Monotone fun t : ℝ≥0∞ ↦ t / (π {x} * Q x {y}) from
-          fun _ _ hst ↦ ENNReal.div_le_div_right hst _).map_min, ENNReal.div_self h0 htop]
+        rw [Monotone.map_min (f := fun t : ℝ≥0∞ ↦ t / (π {x} * Q x {y}))
+          fun _ _ hst ↦ ENNReal.div_le_div_right hst _, ENNReal.div_self h0 htop]
 
 /-- σ-finiteness of `π ⊗ₘ Q` is needed in `mhAcceptance_eq_min_one_div`: on `Fin 3`, with
 `π = ∞ • δ_0 + δ_1 + δ_2` and the deterministic Markov proposal `0 ↦ 1, 1 ↦ 0, 2 ↦ 2`, the atom
@@ -608,16 +604,18 @@ theorem mhAcceptance_ae_eq_of_compProd_eq_withDensity {ρ : Measure (X × X)} [S
   have := SigmaFinite.withDensity_of_ne_top hg_top
   have hmap : (ρ.withDensity g).map Prod.swap = ρ.withDensity fun z ↦ g z.swap :=
     (map_withDensity_comp measurable_swap hgs).trans (by rw [hρ])
+  have hpt : ∀ z, g z ≠ ∞ → min (g z) (g z.swap) = g z * (min (g z) (g z.swap) / g z) :=
+    fun z hz ↦ by
+      rcases eq_or_ne (g z) 0 with h0 | h0
+      · rw [h0, zero_mul]
+        exact min_eq_left zero_le
+      · exact (ENNReal.mul_div_cancel h0 hz).symm
   have hinf : ρ.withDensity g ⊓ (ρ.withDensity g).map Prod.swap =
       (ρ.withDensity g).withDensity fun z ↦ min (g z) (g z.swap) / g z := by
     rw [hmap, withDensity_inf_withDensity hg hgs, ← MeasureTheory.withDensity_mul _ hg hh]
     refine MeasureTheory.withDensity_congr_ae ?_
     filter_upwards [hg_top] with z hz
-    change min (g z) (g z.swap) = g z * (min (g z) (g z.swap) / g z)
-    rcases eq_or_ne (g z) 0 with h0 | h0
-    · rw [h0, zero_mul]
-      exact min_eq_left zero_le
-    · exact (ENNReal.mul_div_cancel h0 hz).symm
+    exact hpt z hz
   have hmh : ∀ z, Function.uncurry (π.mhAcceptance Q) z = min 1 ((ρ.withDensity g ⊓
       (ρ.withDensity g).map Prod.swap).rnDeriv (ρ.withDensity g) z) :=
     fun z ↦ by simp only [Function.uncurry_def, Measure.mhAcceptance, h, Prod.mk.eta]
@@ -626,9 +624,8 @@ theorem mhAcceptance_ae_eq_of_compProd_eq_withDensity {ρ : Measure (X × X)} [S
     (ae_withDensity_iff hg).2 (ae_of_all _ fun z hz ↦ hz),
     (ae_withDensity_iff hg).2 (hg_top.mono fun z hz _ ↦ hz)] with z hz h0 htop
   rw [hmh z, hinf, hz]
-  rw [(show Monotone fun t : ℝ≥0∞ ↦ t / g z from
-    fun _ _ hst ↦ ENNReal.div_le_div_right hst _).map_min, ENNReal.div_self h0 htop, ← min_assoc,
-    min_self]
+  rw [Monotone.map_min (f := fun t : ℝ≥0∞ ↦ t / g z) fun _ _ hst ↦ ENNReal.div_le_div_right hst _,
+    ENNReal.div_self h0 htop, ← min_assoc, min_self]
 
 /-- **The Metropolis–Hastings ratio.** For a target `π = ν.withDensity p` and a proposal with
 densities `Q x = ν.withDensity (q x)` with respect to a σ-finite `ν`, the Metropolis–Hastings
@@ -683,8 +680,7 @@ theorem not_mhAcceptance_withDensity_ae_eq_top :
   set Q : Kernel Unit Unit := (Kernel.const Unit (Measure.dirac ())).withDensity fun _ _ ↦ 1
   intro h
   have hswap : (π ⊗ₘ Q).map Prod.swap = π ⊗ₘ Q := by
-    rw [show (Prod.swap : Unit × Unit → Unit × Unit) = id from
-      funext fun _ ↦ Subsingleton.elim _ _, Measure.map_id]
+    rw [Subsingleton.elim (Prod.swap : Unit × Unit → Unit × Unit) id, Measure.map_id]
   have hL : ((π ⊗ₘ Q) ⊓ (π ⊗ₘ Q).map Prod.swap).HaveLebesgueDecomposition (π ⊗ₘ Q) := by
     rw [hswap, inf_idem]
     exact ⟨⟨(0, 1), measurable_one, Measure.MutuallySingular.zero_left, by simp⟩⟩
