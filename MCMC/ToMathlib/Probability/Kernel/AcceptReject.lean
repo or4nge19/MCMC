@@ -712,6 +712,40 @@ theorem mhAcceptance_ae_eq_one_iff [SigmaFinite (π ⊗ₘ Q)] :
     rw [hz]
     simp
 
+/-- Without σ-finiteness of the flow, `mhAcceptance_ae_eq_one_iff` (from right to left) is a
+statement about an unspecified value of `rnDeriv`: on `Unit`, for `π = ∞ • δ` and `Kernel.id`, the
+flow `ν = π ⊗ₘ Kernel.id` is swap-invariant and not σ-finite, the conclusion is
+`1 ≤ ν.rnDeriv ν ((), ())`, and every positive constant is the density of a Lebesgue decomposition
+of `ν` with respect to itself. -/
+example :
+    ((∞ • Measure.dirac ()) ⊗ₘ Kernel.id : Measure (Unit × Unit)).map Prod.swap =
+      (∞ • Measure.dirac ()) ⊗ₘ Kernel.id ∧
+    ¬ SigmaFinite ((∞ • Measure.dirac ()) ⊗ₘ Kernel.id : Measure (Unit × Unit)) ∧
+    (Function.uncurry ((∞ • Measure.dirac ()).mhAcceptance Kernel.id) =ᵐ[(∞ • Measure.dirac ()) ⊗ₘ
+        Kernel.id] (fun _ ↦ 1) ↔
+      1 ≤ ((∞ • Measure.dirac ()) ⊗ₘ Kernel.id : Measure (Unit × Unit)).rnDeriv
+        ((∞ • Measure.dirac ()) ⊗ₘ Kernel.id) ((), ())) ∧
+    ∀ c : ℝ≥0∞, c ≠ 0 →
+      (0 : Measure (Unit × Unit)) ⟂ₘ ((∞ • Measure.dirac ()) ⊗ₘ Kernel.id) ∧
+      ((∞ • Measure.dirac ()) ⊗ₘ Kernel.id : Measure (Unit × Unit)) =
+        0 + ((∞ • Measure.dirac ()) ⊗ₘ Kernel.id : Measure (Unit × Unit)).withDensity
+          fun _ ↦ c := by
+  simp only [Function.uncurry_def, Measure.mhAcceptance]
+  set ν : Measure (Unit × Unit) := (∞ • Measure.dirac ()) ⊗ₘ Kernel.id with hdef
+  have hν : ν = ∞ • Measure.dirac ((), ()) := by
+    rw [hdef, Measure.compProd_id, Measure.map_smul, Measure.map_dirac' (by fun_prop)]
+    exact (measurable_id.prodMk measurable_id).aemeasurable
+  have hswap : ν.map Prod.swap = ν := by
+    rw [hν, Measure.map_smul, Measure.map_dirac' measurable_swap]
+    exact measurable_swap.aemeasurable
+  refine ⟨hswap, fun h ↦ ?_, ?_, fun c hc ↦ ⟨Measure.MutuallySingular.zero_left, ?_⟩⟩
+  · have := (Measure.sigmaFinite_iff_measure_singleton_lt_top.1 (hν ▸ h)) ((), ())
+    simp at this
+  · rw [hswap, inf_idem, Filter.EventuallyEq, ae_iff_of_countable]
+    refine ⟨fun h ↦ min_eq_left_iff.1 (h ((), ()) (by rw [hν]; simp)), fun h x _ ↦ ?_⟩
+    exact min_eq_left h
+  · rw [zero_add, MeasureTheory.withDensity_const, hν, smul_smul, ENNReal.mul_top hc]
+
 /-- **A proposal reversible for the target is always accepted**: if `Q` is `π`-reversible and the
 first marginal of `π ⊗ₘ Q` is σ-finite, the Metropolis–Hastings acceptance is `1`,
 `π ⊗ₘ Q`-almost everywhere. σ-finiteness of `π ⊗ₘ Q` alone is not enough (the `example` after
