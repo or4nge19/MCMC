@@ -16,7 +16,9 @@ For a map `f` preserving a finite measure `μ` and `φ ∈ Lᵖ(μ)`, `1 ≤ p <
 Banach space, the Birkhoff averages of `φ` tend to `μ[φ | MeasurableSpace.invariants f]` in `Lᵖ`
 (`MeasureTheory.MeasurePreserving.tendsto_eLpNorm_birkhoffAverage_sub_condExp`); for an ergodic
 map of a probability space the limit is the constant `∫ x, φ x ∂μ`
-(`Ergodic.tendsto_eLpNorm_birkhoffAverage_sub_integral`).
+(`Ergodic.tendsto_eLpNorm_birkhoffAverage_sub_integral`). For `p ≤ 1` the averages of an
+integrable function converge in `Lᵖ`
+(`MeasureTheory.MeasurePreserving.tendsto_eLpNorm_birkhoffAverage_sub_condExp_of_le_one`).
 
 The proof is Kallenberg's: the functions `φ ∘ f^[k]` have the law of `φ`, so they are uniformly
 integrable in `Lᵖ` (`ProbabilityTheory.MemLp.uniformIntegrable_of_identDistrib`), hence so are their
@@ -40,7 +42,7 @@ Mathlib's `ProbabilityTheory.strong_law_Lp`.
 
 @[expose] public section
 
-open Filter MeasureTheory MeasurableSpace
+open Filter MeasureTheory MeasurableSpace Set
 open scoped ENNReal Topology
 
 /-- The Birkhoff averages of an a.e. strongly measurable function along a quasi measure preserving
@@ -92,6 +94,34 @@ theorem tendsto_eLpNorm_birkhoffAverage_sub_condExp [IsFiniteMeasure μ]
       hφ.aestronglyMeasurable n)
     (hφ.condExp hp) (hf.uniformIntegrable_birkhoffAverage hp hp' hφ).unifIntegrable
     (hf.ae_tendsto_birkhoffAverage_condExp (hφ.integrable hp))
+
+/-- Below `1`: for an integrable function on a finite measure space the averages converge in
+`Lᵖ` for every `p ≤ 1`. In
+`MeasureTheory.MeasurePreserving.tendsto_eLpNorm_birkhoffAverage_sub_condExp` the hypothesis
+`1 ≤ p` serves only to make `φ` integrable. -/
+theorem tendsto_eLpNorm_birkhoffAverage_sub_condExp_of_le_one [IsFiniteMeasure μ]
+    (hf : MeasurePreserving f μ μ) (hp : p ≤ 1) (hφ : Integrable φ μ) :
+    Tendsto (fun n ↦ eLpNorm (birkhoffAverage ℝ f φ n - μ[φ | invariants f]) p μ) atTop
+      (𝓝 0) := by
+  rcases eq_or_ne p 0 with rfl | hp0
+  · have h0 : ∀ n, eLpNorm (birkhoffAverage ℝ f φ n - μ[φ | invariants f]) 0 μ = 0 := fun n ↦
+      eLpNorm_exponent_zero ((hf.quasiMeasurePreserving.aestronglyMeasurable_birkhoffAverage
+        hφ.1 n).sub integrable_condExp.1)
+    simp only [h0]
+    exact tendsto_const_nhds
+  have h1 := hf.tendsto_eLpNorm_birkhoffAverage_sub_condExp le_rfl ENNReal.one_ne_top
+    (memLp_one_iff_integrable.2 hφ)
+  have hC : μ univ ^ (1 / p.toReal - 1 / (1 : ℝ≥0∞).toReal) ≠ ∞ :=
+    ENNReal.rpow_ne_top_of_nonneg (by
+      rw [ENNReal.toReal_one, div_one, sub_nonneg]
+      exact (one_le_div (ENNReal.toReal_pos hp0 (ne_top_of_le_ne_top ENNReal.one_ne_top hp))).2
+        (ENNReal.toReal_mono ENNReal.one_ne_top hp)) (measure_ne_top μ univ)
+  have h2 := ENNReal.Tendsto.mul_const h1 (.inr hC)
+  rw [zero_mul] at h2
+  exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h2 (fun _ ↦ zero_le)
+    fun n ↦ eLpNorm_le_eLpNorm_mul_rpow_measure_univ hp
+      ((hf.quasiMeasurePreserving.aestronglyMeasurable_birkhoffAverage hφ.1 n).sub
+        integrable_condExp.1)
 
 end MeasureTheory.MeasurePreserving
 

@@ -6,10 +6,13 @@ Authors: Matteo Cipollina
 module
 
 public import MCMC.ToMathlib.Dynamics.BirkhoffSum.LpConvergence
+public import MCMC.ToMathlib.Dynamics.BirkhoffSum.PointwiseENNReal
 public import MCMC.ToMathlib.Dynamics.BirkhoffSum.Stationary
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 public import Mathlib.Analysis.SpecialFunctions.NonIntegrable
 public import Mathlib.Dynamics.Ergodic.AddCircle
 public import Mathlib.Dynamics.Ergodic.AddCircleAdd
+public import Mathlib.MeasureTheory.Group.Measure
 public import Mathlib.MeasureTheory.Measure.Count
 
 /-!
@@ -17,8 +20,9 @@ public import Mathlib.MeasureTheory.Measure.Count
 
 Instances in which every hypothesis holds: rotations of a circle (any rotation for the maximal
 lemma and for the limit as a conditional expectation; a rotation of infinite order for the limit
-as a mean), the doubling map of a circle, and the shift of a space of sequences with a
-stationary law.
+as a mean), the doubling map of a circle, the shift of a space of sequences with a stationary law,
+and the translation of `ℤ` with the counting measure, an ergodic map of a space of infinite
+measure (`ergodic_add_one_count`).
 
 Hypotheses that cannot be dropped:
 
@@ -29,16 +33,29 @@ Hypotheses that cannot be dropped:
   identity map of `(0, 1]` and `x ↦ x⁻¹` (Mathlib's conditional expectation of a function that is
   not integrable is `0`);
 * σ-finiteness on the invariant sets, in the same theorem: the identity map of two points, one of
-  mass `1` and one of mass `∞` (Mathlib's conditional expectation is then `0`);
+  mass `1` and one of mass `∞` (Mathlib's conditional expectation is then `0`). In the last two
+  cases the averages converge; what fails is the identification of the limit with `condExp`;
+* `p ≠ ∞` in `Ergodic.tendsto_eLpNorm_birkhoffAverage_sub_integral`: the map `y ↦ 3 • y` of the
+  circle and the indicator of an open set around its fixed point `0` that misses an open set
+  around its fixed point `1 / 2`;
+* `1 ≤ p` in `MeasureTheory.MeasurePreserving.tendsto_eLpNorm_birkhoffAverage_sub_condExp`: the
+  identity map of `(0, 1]` and `x ↦ x⁻¹`, which is in `L^{1/2}` and not integrable; this works
+  only through Mathlib's conditional expectation of a function that is not integrable being `0`,
+  and for an integrable function the averages converge in `Lᵖ` for every `p ≤ 1`
+  (`MeasureTheory.MeasurePreserving.tendsto_eLpNorm_birkhoffAverage_sub_condExp_of_le_one`);
 * `0 ≤ c` in `MeasureTheory.MeasurePreserving.ofReal_mul_measure_add_setLIntegral_le`: for the
   identity map of a point of mass `1`, `g = -1` and `c = -2` the left side is `1` and the right
   side is `0`.
+
+Searched on 2026-11-28 (Mathlib `v4.34.1`):
+`grep -rln "Ergodic" Mathlib | xargs grep -ln "Measure.count"` finds nothing; the ergodicity of
+the translation of `ℤ` is not in Mathlib.
 -/
 
 @[expose] public section
 
 open Filter MeasureTheory Set MeasurableSpace
-open scoped ENNReal Topology
+open scoped NNReal ENNReal Topology
 
 section Instances
 
@@ -54,6 +71,12 @@ example (a : AddCircle p) (hφ : Integrable φ) :
     ∀ᵐ x, Tendsto (fun n ↦ birkhoffAverage ℝ (a + ·) φ n x) atTop
       (𝓝 ((volume : Measure (AddCircle p))[φ | invariants (a + ·)] x)) :=
   (measurePreserving_add_left volume a).ae_tendsto_birkhoffAverage_condExp hφ
+
+/-- Birkhoff's theorem for a rotation of a circle, with values in `ℝ≥0∞` and no integrability. -/
+example (a : AddCircle p) {ψ : AddCircle p → ℝ≥0∞} (hψ : Measurable ψ) :
+    ∀ᵐ x, Tendsto (fun n ↦ birkhoffAverage ℝ≥0 (a + ·) ψ n x) atTop
+      (𝓝 ((volume : Measure (AddCircle p))⁻[ψ | invariants (a + ·)] x)) :=
+  (measurePreserving_add_left volume a).ae_tendsto_birkhoffAverage_condLExp hψ.aemeasurable
 
 /-- Birkhoff's theorem for a rotation of infinite order: the limit is the mean. -/
 example {a : AddCircle p} (ha : addOrderOf a = 0) (hφ : Integrable φ) :
@@ -85,6 +108,34 @@ example {X E : Type*} [MeasurableSpace X] [NormedAddCommGroup E] [NormedSpace �
   hP.ae_tendsto_birkhoffAverage_condExp hΦ
 
 end Instances
+
+section Translation
+
+/-- The translation of `ℤ` is ergodic for the counting measure. -/
+theorem ergodic_add_one_count : Ergodic (fun x : ℤ ↦ x + 1) Measure.count := by
+  refine ⟨measurePreserving_add_right Measure.count 1, ⟨fun s _ hs ↦ ?_⟩⟩
+  have h1 : ∀ x, x + 1 ∈ s ↔ x ∈ s := fun x ↦ Set.ext_iff.1 hs x
+  have h2 : ∀ x : ℤ, x ∈ s ↔ (0 : ℤ) ∈ s := fun x ↦ by
+    induction x using Int.induction_on with
+    | zero => exact Iff.rfl
+    | succ n ih => exact (h1 _).trans ih
+    | pred n ih => exact (h1 _).symm.trans (by rw [sub_add_cancel]; exact ih)
+  by_cases h0 : (0 : ℤ) ∈ s
+  · exact eventuallyEmptyOrUniv_iff'.2
+      (.inr ((eq_univ_of_forall fun x ↦ (h2 x).2 h0) ▸ Filter.EventuallyEq.rfl))
+  · exact eventuallyEmptyOrUniv_iff'.2
+      (.inl ((eq_empty_of_forall_notMem fun x hx ↦ h0 ((h2 x).1 hx)) ▸ Filter.EventuallyEq.rfl))
+
+/-- Birkhoff's theorem for an ergodic map of a space of infinite measure: for the translation of
+`ℤ` and the indicator of a point, the averages tend to `0`. -/
+example : ∀ᵐ x ∂(Measure.count : Measure ℤ), Tendsto (fun n ↦ birkhoffAverage ℝ
+    (fun x : ℤ ↦ x + 1) (({0} : Set ℤ).indicator (1 : ℤ → ℝ)) n x) atTop (𝓝 0) :=
+  ergodic_add_one_count.ae_tendsto_birkhoffAverage_zero_of_measure_univ_eq_top
+    (Measure.count_apply_infinite infinite_univ)
+    ((integrable_indicator_iff (measurableSet_singleton 0)).2
+      (integrableOn_const (hs := by simp) (hC := by simp)))
+
+end Translation
 
 section MeasurePreservation
 
@@ -183,7 +234,123 @@ example : ∃ (μ : Measure Bool) (φ : Bool → ℝ), MeasurePreserving id μ �
   have h1 : μ {true} = 0 := measure_mono_null hsub (ae_iff.1 h)
   simp [hT] at h1
 
+/-- For the same measure the averages converge, by the theorem for any measure: what fails above
+is the identification of the limit with `condExp`. -/
+example (μ : Measure Bool) (φ : Bool → ℝ) (hφ : Integrable φ μ) :
+    ∀ᵐ x ∂μ, ∃ l, Tendsto (fun n ↦ birkhoffAverage ℝ id φ n x) atTop (𝓝 l) :=
+  (MeasurePreserving.id μ).ae_exists_tendsto_birkhoffAverage hφ
+
 end SigmaFinite
+
+section Lp
+
+variable {α : Type*} {T : α → α} {U : Set α} {n : ℕ} {y : α}
+
+/-- If the first `n` points of the orbit of `y` lie in `U`, `n ≠ 0`, the frequency of the visits
+to `U` up to time `n` is `1`. -/
+theorem birkhoffAverage_indicator_one_of_forall_mem (hn : n ≠ 0) (hy : ∀ k < n, T^[k] y ∈ U) :
+    birkhoffAverage ℝ T (U.indicator fun _ ↦ (1 : ℝ)) n y = 1 := by
+  simp only [birkhoffAverage, birkhoffSum, smul_eq_mul]
+  rw [Finset.sum_congr rfl fun k hk ↦ indicator_of_mem (hy k (Finset.mem_range.1 hk)) _]
+  simp [hn]
+
+/-- If none of the first `n` points of the orbit of `y` lies in `U`, the frequency of the visits
+to `U` up to time `n` is `0`. -/
+theorem birkhoffAverage_indicator_one_of_forall_notMem (hy : ∀ k < n, T^[k] y ∉ U) :
+    birkhoffAverage ℝ T (U.indicator fun _ ↦ (1 : ℝ)) n y = 0 := by
+  simp only [birkhoffAverage, birkhoffSum, smul_eq_mul]
+  rw [Finset.sum_congr rfl fun k hk ↦ indicator_of_notMem (hy k (Finset.mem_range.1 hk)) _]
+  simp
+
+/-- `p ≠ ∞` cannot be dropped from `Ergodic.tendsto_eLpNorm_birkhoffAverage_sub_integral`: for the
+ergodic map `y ↦ 3 • y` of the circle and the indicator of an open set `U` around its fixed point
+`0` that misses an open set `W` around its fixed point `1 / 2`, the averages are `1` near `0` and
+`0` near `1 / 2` on sets of positive measure, so they do not converge in `L^∞`. -/
+example : ∃ φ : AddCircle (1 : ℝ) → ℝ, Ergodic (fun y : AddCircle (1 : ℝ) ↦ (3 : ℕ) • y) ∧
+    MemLp φ ∞ ∧ ¬ Tendsto (fun n ↦ eLpNorm (birkhoffAverage ℝ
+      (fun y : AddCircle (1 : ℝ) ↦ (3 : ℕ) • y) φ n - fun _ ↦ ∫ x, φ x) ∞) atTop (𝓝 0) := by
+  have ha : (3 : ℕ) • ((1 / 2 : ℝ) : AddCircle (1 : ℝ)) = ((1 / 2 : ℝ) : AddCircle (1 : ℝ)) := by
+    rw [← AddCircle.coe_nsmul, (by norm_num : (3 : ℕ) • (1 / 2 : ℝ) = 1 / 2 + 1),
+      AddCircle.coe_add_period]
+  set T : AddCircle (1 : ℝ) → AddCircle (1 : ℝ) := fun y ↦ (3 : ℕ) • y
+  have ha0 : ((1 / 2 : ℝ) : AddCircle (1 : ℝ)) ≠ 0 := by
+    rw [Ne, AddCircle.coe_eq_zero_of_pos_iff (p := (1 : ℝ)) one_pos (by norm_num)]
+    rintro ⟨n, hn⟩
+    rw [nsmul_eq_mul, mul_one] at hn
+    rcases n with _ | n
+    · norm_num at hn
+    · push_cast at hn
+      linarith [(n.cast_nonneg : (0 : ℝ) ≤ n)]
+  obtain ⟨U, W, hU, hW, h0U, haW, hUW⟩ := t2_separation ha0.symm
+  have hpos : ∀ V : Set (AddCircle (1 : ℝ)), ∀ z, IsOpen V → T z = z → z ∈ V → ∀ n : ℕ,
+      0 < volume (⋂ k ∈ Finset.range n, T^[k] ⁻¹' V) := fun V z hV hz hzV n ↦
+    (isOpen_biInter_finset fun k _ ↦ hV.preimage ((continuous_nsmul 3).iterate k)).measure_pos
+      volume ⟨z, mem_iInter₂.2 fun k _ ↦ by
+        rw [mem_preimage, Function.iterate_fixed hz k]
+        exact hzV⟩
+  refine ⟨U.indicator fun _ ↦ (1 : ℝ), AddCircle.ergodic_nsmul (by norm_num),
+    memLp_indicator_const ∞ hU.measurableSet 1 (.inr (measure_ne_top _ _)), fun h ↦ ?_⟩
+  set c := ∫ x, U.indicator (fun _ ↦ (1 : ℝ)) x with hc
+  obtain ⟨n, hn, hn0⟩ := (((tendsto_order.1 h).2 (ENNReal.ofReal (1 / 2))
+    (ENNReal.ofReal_pos.2 (by norm_num))).and (eventually_ne_atTop 0)).exists
+  have hlt : ∀ᵐ y, |birkhoffAverage ℝ T (U.indicator fun _ ↦ (1 : ℝ)) n y - c| < 1 / 2 := by
+    filter_upwards [ae_le_eLpNormEssSup (μ := volume)
+      (f := birkhoffAverage ℝ T (U.indicator fun _ ↦ (1 : ℝ)) n - fun _ ↦ c)] with y hy
+    refine (ENNReal.ofReal_lt_ofReal_iff (by norm_num)).1 ?_
+    rw [← Real.enorm_eq_ofReal_abs]
+    exact (hy.trans eLpNormEssSup_le_eLpNorm_top).trans_lt hn
+  obtain ⟨y₁, hy₁, h₁⟩ := Measure.exists_mem_of_measure_ne_zero_of_ae
+    (hpos U 0 hU (nsmul_zero 3) h0U n).ne' (ae_restrict_of_ae hlt)
+  obtain ⟨y₂, hy₂, h₂⟩ := Measure.exists_mem_of_measure_ne_zero_of_ae
+    (hpos W _ hW ha haW n).ne' (ae_restrict_of_ae hlt)
+  rw [birkhoffAverage_indicator_one_of_forall_mem (U := U) hn0 fun k hk ↦
+    mem_iInter₂.1 hy₁ k (Finset.mem_range.2 hk)] at h₁
+  rw [birkhoffAverage_indicator_one_of_forall_notMem (U := U) fun k hk hkU ↦
+    disjoint_left.1 hUW hkU (mem_iInter₂.1 hy₂ k (Finset.mem_range.2 hk))] at h₂
+  rw [abs_lt] at h₁ h₂
+  linarith
+
+/-- `1 ≤ p` cannot be dropped from
+`MeasureTheory.MeasurePreserving.tendsto_eLpNorm_birkhoffAverage_sub_condExp`: at `p = 1/2` the
+function `x ↦ x⁻¹` on `(0, 1]` is in `L^{1/2}` and not integrable, and Mathlib's conditional
+expectation of it is `0`. -/
+example : ∃ (μ : Measure ℝ) (φ : ℝ → ℝ), IsFiniteMeasure μ ∧ MeasurePreserving id μ μ ∧
+    MemLp φ (2⁻¹ : ℝ≥0∞) μ ∧
+    ¬ Tendsto (fun n ↦ eLpNorm (birkhoffAverage ℝ id φ n - μ[φ | invariants id]) 2⁻¹ μ) atTop
+      (𝓝 0) := by
+  have hni : ¬ Integrable (fun x : ℝ ↦ x⁻¹) (volume.restrict (Ioc (0 : ℝ) 1)) := fun h ↦
+    (intervalIntegrable_inv_iff.1 ((intervalIntegrable_iff_integrableOn_Ioc_of_le zero_le_one).2
+      h)).elim zero_ne_one fun h0 ↦ h0 left_mem_uIcc
+  have hm : AEStronglyMeasurable (fun x : ℝ ↦ x⁻¹) (volume.restrict (Ioc (0 : ℝ) 1)) :=
+    measurable_inv.aestronglyMeasurable
+  have hpt : ∀ x ∈ Ioc (0 : ℝ) 1, ‖x⁻¹‖ₑ ^ (2⁻¹ : ℝ≥0∞).toReal =
+      ENNReal.ofReal (x ^ (-(1 / 2) : ℝ)) := fun x hx ↦ by
+    rw [Real.enorm_eq_ofReal_abs, abs_of_pos (inv_pos.2 hx.1),
+      ENNReal.ofReal_rpow_of_pos (inv_pos.2 hx.1), Real.inv_rpow hx.1.le,
+      ← Real.rpow_neg hx.1.le]
+    norm_num
+  have hLp : MemLp (fun x : ℝ ↦ x⁻¹) (2⁻¹ : ℝ≥0∞) (volume.restrict (Ioc (0 : ℝ) 1)) := by
+    refine (eLpNorm_lt_top_iff_lintegral_rpow_enorm_lt_top (by simp) (by simp) hm).2 ?_
+    rw [setLIntegral_congr_fun measurableSet_Ioc hpt]
+    exact ((intervalIntegral.intervalIntegrable_rpow' (a := 0) (b := 1)
+      (by norm_num : (-1 : ℝ) < -(1 / 2))).1).lintegral_lt_top
+  refine ⟨volume.restrict (Ioc (0 : ℝ) 1), fun x ↦ x⁻¹, inferInstance, MeasurePreserving.id _,
+    hLp, fun h ↦ ?_⟩
+  rw [condExp_of_not_integrable hni] at h
+  have hc : eLpNorm (fun x : ℝ ↦ x⁻¹) 2⁻¹ (volume.restrict (Ioc (0 : ℝ) 1)) = 0 :=
+    tendsto_nhds_unique (tendsto_const_nhds.congr' ((eventually_ne_atTop 0).mono fun n hn ↦ by
+      congr 1
+      ext x
+      simp [birkhoffAverage_apply_of_comp_eq ℝ (f := id) (g := fun x : ℝ ↦ x⁻¹) rfl
+        (Nat.cast_ne_zero.2 hn) x])) h
+  have h2 := (eLpNorm_eq_zero_iff (by simp)).1 hc
+  have h4 : ∀ᵐ x ∂(volume.restrict (Ioc (0 : ℝ) 1)), False := by
+    filter_upwards [h2, ae_restrict_mem measurableSet_Ioc] with x hx hx'
+    exact hx'.1.ne' (inv_eq_zero.1 hx)
+  have h5 := Measure.restrict_eq_zero.1 (ae_eq_bot.1 (eventually_false_iff_eq_bot.1 h4))
+  simp at h5
+
+end Lp
 
 section Level
 
@@ -200,8 +367,8 @@ example : ¬ (ENNReal.ofReal (-2) * Measure.dirac ()
     eq_univ_of_forall fun x ↦ ⟨0, by norm_num [birkhoffAverage_one_apply]⟩
   rw [hA]
   simp only [Measure.restrict_univ, lintegral_const, measure_univ, mul_one, neg_neg,
-    ENNReal.ofReal_one, ENNReal.ofReal_of_nonpos (show (-1 : ℝ) ≤ 0 by norm_num),
-    ENNReal.ofReal_of_nonpos (show (-2 : ℝ) ≤ 0 by norm_num), zero_add, not_le]
+    ENNReal.ofReal_one, ENNReal.ofReal_of_nonpos (by norm_num : (-1 : ℝ) ≤ 0),
+    ENNReal.ofReal_of_nonpos (by norm_num : (-2 : ℝ) ≤ 0), zero_add, not_le]
   exact zero_lt_one
 
 end Level
