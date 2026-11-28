@@ -6,7 +6,6 @@ Authors: Matteo Cipollina
 module
 
 public import MCMC.ToMathlib.Dynamics.BirkhoffSum.Ergodic
-public import Mathlib.MeasureTheory.Function.ConditionalExpectation.Real
 public import Mathlib.Probability.IdentDistrib
 
 /-!

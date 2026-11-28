@@ -5,12 +5,13 @@ Authors: Matteo Cipollina
 -/
 module
 
+public import MCMC.ToMathlib.MeasureTheory.Integral.Lebesgue.Map
+public import MCMC.ToMathlib.MeasureTheory.Order.Lattice
 public import Mathlib.Analysis.RCLike.Basic
 public import Mathlib.Dynamics.BirkhoffSum.Average
 public import Mathlib.Dynamics.Ergodic.MeasurePreserving
 public import Mathlib.MeasureTheory.Integral.Bochner.Set
 public import Mathlib.MeasureTheory.MeasurableSpace.Invariants
-public import Mathlib.Order.PartialSups
 
 /-!
 # The maximal ergodic lemma
@@ -25,10 +26,11 @@ is Hopf's maximal ergodic lemma `0 ≤ ∫ x in A, φ x ∂μ`
 
 At a level `0 ≤ c`, with `A = {x | ∃ n, c < birkhoffAverage ℝ f g (n + 1) x}`,
 `ENNReal.ofReal c * μ A + ∫⁻ x in A, ENNReal.ofReal (-g x) ∂μ ≤ ∫⁻ x in A, ENNReal.ofReal (g x) ∂μ`
-(`MeasureTheory.MeasurePreserving.ofReal_mul_measure_add_setLIntegral_le`), so for integrable `φ`
-the set `A` has finite measure when `0 < c` and `c * μ.real A ≤ ∫ x in A, φ x ∂μ`
-(`MeasureTheory.MeasurePreserving.mul_measureReal_le_setIntegral`). The maximal inequality for
-a function with values in a normed space is
+(`MeasurePreserving.ofReal_mul_measure_exists_lt_birkhoffAverage_add_setLIntegral_le`), so for
+integrable `φ` the set `A` has finite measure when `0 < c` and
+`c * μ.real A ≤ ∫ x in A, φ x ∂μ`
+(`MeasurePreserving.mul_measureReal_exists_lt_birkhoffAverage_le_setIntegral`). The maximal
+inequality for a function with values in a normed space is
 `ENNReal.ofReal c * μ {x | ∃ n, c < ‖birkhoffAverage 𝕜 f φ n x‖} ≤ ∫⁻ x, ‖φ x‖ₑ ∂μ`
 (`MeasureTheory.MeasurePreserving.ofReal_mul_measure_exists_lt_norm_birkhoffAverage_le`), for every
 real `c`.
@@ -77,13 +79,6 @@ theorem measurable_birkhoffAverage (R : Type*) [DivisionSemiring R] [Module R M]
   (measurable_birkhoffSum hf hg n).const_smul _
 
 end Measurable
-
-theorem aemeasurable_partialSups {α β : Type*} [MeasurableSpace α] [SemilatticeSup β]
-    [MeasurableSpace β] [MeasurableSup₂ β] {μ : Measure α} {F : ℕ → α → β}
-    (hF : ∀ n, AEMeasurable (F n) μ) (N : ℕ) : AEMeasurable (partialSups F N) μ := by
-  induction N with
-  | zero => simpa using hF 0
-  | succ N ih => exact partialSups_succ F N ▸ ih.sup (hF _)
 
 section Pointwise
 
@@ -172,13 +167,6 @@ namespace MeasureTheory.MeasurePreserving
 
 variable {α : Type*} [MeasurableSpace α] {μ : Measure α} {f : α → α} {g φ : α → ℝ} {c : ℝ}
 
-/-- `MeasureTheory.MeasurePreserving.lintegral_comp` for an a.e. measurable integrand. -/
-theorem lintegral_comp' {β : Type*} [MeasurableSpace β] {ν : Measure β} {T : α → β}
-    (hT : MeasurePreserving T μ ν) {h : β → ℝ≥0∞} (hh : AEMeasurable h ν) :
-    ∫⁻ a, h (T a) ∂μ = ∫⁻ b, h b ∂ν := by
-  rw [← hT.map_eq] at hh ⊢
-  exact (lintegral_map' hh hT.aemeasurable).symm
-
 theorem lintegral_birkhoffSum (hf : MeasurePreserving f μ μ) {h : α → ℝ≥0∞}
     (hh : AEMeasurable h μ) (n : ℕ) : ∫⁻ x, birkhoffSum f h n x ∂μ = n * ∫⁻ x, h x ∂μ := by
   simp only [birkhoffSum]
@@ -215,13 +203,13 @@ theorem setLIntegral_partialSups_birkhoffSum_pos_le (hf : MeasurePreserving f μ
     _ = ∫⁻ x, ENNReal.ofReal (g x) ∂μ + ∫⁻ x, ENNReal.ofReal (M x) ∂μ := by
         rw [lintegral_add_left' hg.ennreal_ofReal, h1]
   by_cases hx : 0 < M x
-  · rw [indicator_of_mem (show x ∈ {x | 0 < M x} from hx)]
+  · rw [indicator_of_mem (s := {x | 0 < M x}) hx]
     rcases le_total 0 (g x) with h0 | h0
     · rw [ENNReal.ofReal_of_nonpos (neg_nonpos.2 h0), zero_add, ← ENNReal.ofReal_add h0 (hM0 _)]
       exact ENNReal.ofReal_le_ofReal (partialSups_birkhoffSum_le_add f g N hx)
     · rw [ENNReal.ofReal_of_nonpos h0, zero_add, ← ENNReal.ofReal_add (neg_nonneg.2 h0) (hM0 _)]
       exact ENNReal.ofReal_le_ofReal (by linarith [partialSups_birkhoffSum_le_add f g N hx])
-  · rw [indicator_of_notMem (show x ∉ {x | 0 < M x} from hx), zero_add,
+  · rw [indicator_of_notMem (s := {x | 0 < M x}) hx, zero_add,
       ENNReal.ofReal_of_nonpos (not_lt.1 hx)]
     positivity
 
@@ -256,8 +244,8 @@ theorem setIntegral_exists_birkhoffSum_pos_nonneg (hf : MeasurePreserving f μ �
 /-- **The maximal ergodic lemma at a level** `0 ≤ c`, with lower integrals: on the set `A` where
 some Birkhoff average of `g` exceeds `c`, `c * μ A` plus the integral of the negative part of `g`
 is at most the integral of the positive part of `g`. -/
-theorem ofReal_mul_measure_add_setLIntegral_le (hf : MeasurePreserving f μ μ)
-    (hg : AEMeasurable g μ) (hc : 0 ≤ c) :
+theorem ofReal_mul_measure_exists_lt_birkhoffAverage_add_setLIntegral_le
+    (hf : MeasurePreserving f μ μ) (hg : AEMeasurable g μ) (hc : 0 ≤ c) :
     ENNReal.ofReal c * μ {x | ∃ n, c < birkhoffAverage ℝ f g (n + 1) x} +
         ∫⁻ x in {x | ∃ n, c < birkhoffAverage ℝ f g (n + 1) x}, ENNReal.ofReal (-g x) ∂μ ≤
       ∫⁻ x in {x | ∃ n, c < birkhoffAverage ℝ f g (n + 1) x}, ENNReal.ofReal (g x) ∂μ := by
@@ -293,17 +281,18 @@ theorem measure_exists_lt_birkhoffAverage_lt_top (hf : MeasurePreserving f μ μ
     (hφ : Integrable φ μ) (hc : 0 < c) :
     μ {x | ∃ n, c < birkhoffAverage ℝ f φ (n + 1) x} < ∞ :=
   ENNReal.lt_top_of_mul_ne_top_right (ne_top_of_le_ne_top hφ.integrableOn.lintegral_lt_top.ne
-    (le_self_add.trans (hf.ofReal_mul_measure_add_setLIntegral_le hφ.aemeasurable hc.le)))
+    (le_self_add.trans
+      (hf.ofReal_mul_measure_exists_lt_birkhoffAverage_add_setLIntegral_le hφ.aemeasurable hc.le)))
     (ENNReal.ofReal_pos.2 hc).ne'
 
 /-- **The maximal ergodic lemma at a level** `0 ≤ c`: for integrable `φ`, on the set `A` where
 some Birkhoff average of `φ` exceeds `c`, `c * μ A ≤ ∫ x in A, φ x ∂μ`. For `0 < c` the set has
 finite measure (`MeasureTheory.MeasurePreserving.measure_exists_lt_birkhoffAverage_lt_top`). -/
-theorem mul_measureReal_le_setIntegral (hf : MeasurePreserving f μ μ) (hφ : Integrable φ μ)
-    (hc : 0 ≤ c) :
+theorem mul_measureReal_exists_lt_birkhoffAverage_le_setIntegral (hf : MeasurePreserving f μ μ)
+    (hφ : Integrable φ μ) (hc : 0 ≤ c) :
     c * μ.real {x | ∃ n, c < birkhoffAverage ℝ f φ (n + 1) x} ≤
       ∫ x in {x | ∃ n, c < birkhoffAverage ℝ f φ (n + 1) x}, φ x ∂μ := by
-  have hE := hf.ofReal_mul_measure_add_setLIntegral_le hφ.aemeasurable hc
+  have hE := hf.ofReal_mul_measure_exists_lt_birkhoffAverage_add_setLIntegral_le hφ.aemeasurable hc
   have hP := (hφ.integrableOn
     (s := {x | ∃ n, c < birkhoffAverage ℝ f φ (n + 1) x})).lintegral_lt_top.ne
   have h1 := ENNReal.toReal_mono hP hE
@@ -315,8 +304,8 @@ theorem mul_measureReal_le_setIntegral (hf : MeasurePreserving f μ μ) (hφ : I
 
 /-- The maximal ergodic lemma on an invariant set `s`: with `A` the set where some Birkhoff average
 of `φ` exceeds `c`, `c * μ (s ∩ A) ≤ ∫ x in s ∩ A, φ x ∂μ`. -/
-theorem mul_measureReal_inter_le_setIntegral (hf : MeasurePreserving f μ μ)
-    (hφ : Integrable φ μ) (hc : 0 ≤ c) {s : Set α}
+theorem mul_measureReal_inter_exists_lt_birkhoffAverage_le_setIntegral
+    (hf : MeasurePreserving f μ μ) (hφ : Integrable φ μ) (hc : 0 ≤ c) {s : Set α}
     (hs : MeasurableSet[MeasurableSpace.invariants f] s) :
     c * μ.real (s ∩ {x | ∃ n, c < birkhoffAverage ℝ f φ (n + 1) x}) ≤
       ∫ x in s ∩ {x | ∃ n, c < birkhoffAverage ℝ f φ (n + 1) x}, φ x ∂μ := by
@@ -330,7 +319,7 @@ theorem mul_measureReal_inter_le_setIntegral (hf : MeasurePreserving f μ μ)
       ∫ x in s ∩ {x | ∃ n, c < birkhoffAverage ℝ f φ (n + 1) x}, φ x ∂μ := by
     rw [← Measure.restrict_restrict hs.1]
     exact setIntegral_congr_fun hs.1 fun x hx ↦ indicator_of_mem hx φ
-  have h := hf.mul_measureReal_le_setIntegral (hφ.indicator hs.1) hc
+  have h := hf.mul_measureReal_exists_lt_birkhoffAverage_le_setIntegral (hφ.indicator hs.1) hc
   rwa [hA, h2] at h
 
 /-- **The maximal ergodic inequality**: for a measure-preserving map `f` and an a.e. strongly
@@ -353,7 +342,8 @@ theorem ofReal_mul_measure_exists_lt_norm_birkhoffAverage_le (𝕜 : Type*) {E :
         gcongr
     _ ≤ ∫⁻ x in {x | ∃ n, c < birkhoffAverage ℝ f (fun x ↦ ‖φ x‖) (n + 1) x},
           ENNReal.ofReal ‖φ x‖ ∂μ :=
-        le_self_add.trans (hf.ofReal_mul_measure_add_setLIntegral_le hφ.norm.aemeasurable hc)
+        le_self_add.trans (hf.ofReal_mul_measure_exists_lt_birkhoffAverage_add_setLIntegral_le
+          hφ.norm.aemeasurable hc)
     _ ≤ ∫⁻ x, ENNReal.ofReal ‖φ x‖ ∂μ := setLIntegral_le_lintegral _ _
     _ = ∫⁻ x, ‖φ x‖ₑ ∂μ := by simp only [ofReal_norm]
 

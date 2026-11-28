@@ -43,7 +43,8 @@ Hypotheses that cannot be dropped:
   only through Mathlib's conditional expectation of a function that is not integrable being `0`,
   and for an integrable function the averages converge in `Lᵖ` for every `p ≤ 1`
   (`MeasureTheory.MeasurePreserving.tendsto_eLpNorm_birkhoffAverage_sub_condExp_of_le_one`);
-* `0 ≤ c` in `MeasureTheory.MeasurePreserving.ofReal_mul_measure_add_setLIntegral_le`: for the
+* `0 ≤ c` in
+  `MeasurePreserving.ofReal_mul_measure_exists_lt_birkhoffAverage_add_setLIntegral_le`: for the
   identity map of a point of mass `1`, `g = -1` and `c = -2` the left side is `1` and the right
   side is `0`.
 

@@ -6,6 +6,8 @@ Authors: Matteo Cipollina
 module
 
 public import MCMC.ToMathlib.Dynamics.BirkhoffSum.LpConvergence
+public import MCMC.ToMathlib.Dynamics.Ergodic.MeasurePreserving
+public import MCMC.ToMathlib.MeasureTheory.Function.ConditionalExpectation.Basic
 
 /-!
 # The ergodic theorem for a random element with a stationary orbit
@@ -36,13 +38,11 @@ Theorem 17.1.2 (a function of the whole path, integrable for the law of the stat
 shift of the path space), read on the page (p. 418) of the authors' version of 2005; no statement
 about Markov chains is proved here.
 
-Searched on 2026-11-27 (Mathlib `v4.34.1`): `grep -rn "condExp.*map\|condExp.*comap" Mathlib`
-finds Jensen's inequality (`ConcaveOn.condExp_map_le`) and kernels
-(`ProbabilityTheory.condDistrib_apply_ae_eq_condExpKernel_map`), no change of variables for
-`condExp` along a map; `grep -rn "SigmaFinite.*comap" Mathlib/MeasureTheory` finds the
-σ-finiteness of `ν.trim hg.comap_le` for the whole σ-algebra of the target, inside a proof in
-`ConditionalExpectation/RadonNikodym.lean` (from `MeasureTheory.map_trim_comap`), and nothing for
-the pullback of a sub-σ-algebra.
+The change of variables `MeasureTheory.condExp_map_comp_ae_eq`, the σ-finiteness on the pullback
+`MeasureTheory.sigmaFinite_trim_comap_of_map` and `MeasureTheory.measurePreserving_map_iff` are
+staged under `MCMC/ToMathlib/` (`MeasureTheory/Function/ConditionalExpectation/Basic.lean`,
+`MeasureTheory/Measure/Trim.lean`, `Dynamics/Ergodic/MeasurePreserving.lean`), with the searches
+that found no copy in Mathlib.
 -/
 
 @[expose] public section
@@ -52,48 +52,8 @@ open scoped ENNReal Topology
 
 namespace MeasureTheory
 
-/-- If the law of `ξ` is σ-finite on a σ-algebra `m`, the measure is σ-finite on the pullback of
-`m` by `ξ`. -/
-theorem sigmaFinite_trim_comap_of_map {Ω S : Type*} {mΩ : MeasurableSpace Ω}
-    {m mS : MeasurableSpace S} {P : Measure Ω} {ξ : Ω → S} (hm : m ≤ mS) (hξ : Measurable ξ)
-    [SigmaFinite ((P.map ξ).trim hm)] :
-    SigmaFinite (P.trim ((comap_mono hm).trans hξ.comap_le)) := by
-  refine ⟨⟨⟨fun i ↦ ξ ⁻¹' spanningSets ((P.map ξ).trim hm) i, fun _ ↦ trivial, fun i ↦ ?_, ?_⟩⟩⟩
-  · rw [trim_measurableSet_eq _
-        (MeasurableSpace.measurableSet_comap.2 ⟨_, measurableSet_spanningSets _ i, rfl⟩),
-      ← Measure.map_apply hξ (hm _ (measurableSet_spanningSets _ i)),
-      ← trim_measurableSet_eq (μ := P.map ξ) hm (measurableSet_spanningSets _ i)]
-    exact measure_spanningSets_lt_top _ i
-  · rw [← Set.preimage_iUnion, iUnion_spanningSets, Set.preimage_univ]
-
-/-- Change of variables for the conditional expectation along a measurable map `ξ`: the
-conditional expectation of `φ` given `m` for the law of `ξ`, evaluated at `ξ`, is the conditional
-expectation of `φ ∘ ξ` given the pullback of `m`. -/
-theorem condExp_map_comp_ae_eq {Ω S E : Type*} {mΩ : MeasurableSpace Ω} {m mS : MeasurableSpace S}
-    {P : Measure Ω} {ξ : Ω → S} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
-    {φ : S → E} (hm : m ≤ mS) (hξ : Measurable ξ) [SigmaFinite ((P.map ξ).trim hm)]
-    (hφ : Integrable φ (P.map ξ)) :
-    (P.map ξ)[φ | m] ∘ ξ =ᵐ[P] P[φ ∘ ξ | m.comap ξ] := by
-  have := sigmaFinite_trim_comap_of_map (P := P) hm hξ
-  refine ae_eq_condExp_of_forall_setIntegral_eq ((comap_mono hm).trans hξ.comap_le)
-    ((integrable_map_measure hφ.1 hξ.aemeasurable).1 hφ)
-    (fun s _ _ ↦ ((integrable_map_measure integrable_condExp.1 hξ.aemeasurable).1
-      integrable_condExp).integrableOn) ?_
-    (stronglyMeasurable_condExp.comp_measurable (comap_measurable ξ)).aestronglyMeasurable
-  rintro s ⟨t, ht, rfl⟩ -
-  have h1 := setIntegral_map (hm t ht) (integrable_condExp (μ := P.map ξ) (m := m) (f := φ)).1
-    hξ.aemeasurable
-  have h2 := setIntegral_map (hm t ht) hφ.1 hξ.aemeasurable
-  exact h1.symm.trans ((setIntegral_condExp hm hφ ht).trans h2)
-
 variable {Ω S : Type*} {mΩ : MeasurableSpace Ω} {mS : MeasurableSpace S} {P : Measure Ω}
   {ξ : Ω → S} {T : S → S} {φ : S → ℝ} {p : ℝ≥0∞}
-
-/-- `T ∘ ξ` has the law of `ξ` iff `T` preserves the law of `ξ`. -/
-theorem measurePreserving_map_iff (hT : Measurable T) (hξ : AEMeasurable ξ P) :
-    MeasurePreserving T (P.map ξ) (P.map ξ) ↔ P.map (T ∘ ξ) = P.map ξ := by
-  rw [← AEMeasurable.map_map_of_aemeasurable hT.aemeasurable hξ]
-  exact ⟨fun h ↦ h.map_eq, fun h ↦ ⟨hT, h⟩⟩
 
 /-- **Hopf's maximal ergodic lemma for a random element with a stationary orbit**: if `T ∘ ξ` has
 the law of `ξ` and `φ` is integrable for that law, the integral of `φ ∘ ξ` over the event that

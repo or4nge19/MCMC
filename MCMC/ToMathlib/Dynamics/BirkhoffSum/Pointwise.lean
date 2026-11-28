@@ -6,9 +6,8 @@ Authors: Matteo Cipollina
 module
 
 public import MCMC.ToMathlib.Dynamics.BirkhoffSum.MaximalErgodic
+public import MCMC.ToMathlib.MeasureTheory.Function.ConditionalExpectation.Real
 public import Mathlib.Dynamics.BirkhoffSum.QuasiMeasurePreserving
-public import Mathlib.MeasureTheory.Function.ConditionalExpectation.Real
-public import Mathlib.MeasureTheory.MeasurableSpace.Invariants
 
 /-!
 # Birkhoff's pointwise ergodic theorem
@@ -22,7 +21,7 @@ Let `f` preserve a measure `μ` and let `φ` be integrable, with values in a rea
 * `MeasureTheory.MeasurePreserving.ae_exists_tendsto_birkhoffAverage`: for any measure, the
   averages converge almost everywhere; off countably many invariant sets of finite measure they
   tend to `0`
-  (`MeasureTheory.MeasurePreserving.exists_invariants_measure_lt_top_ae_tendsto_birkhoffAverage_zero`).
+  (`MeasurePreserving.exists_invariants_measure_lt_top_ae_tendsto_birkhoffAverage_zero`).
 * `MeasureTheory.MeasurePreserving.ae_tendsto_birkhoffAverage_of_setIntegral_eq`, for any measure:
   the averages tend almost everywhere to every integrable invariant `g` that has the integrals of
   `φ` on the invariant sets of finite measure; with `g = 0` this is
@@ -153,7 +152,7 @@ theorem measure_lt_limsup_birkhoffAverage_eq_zero (hf : MeasurePreserving f μ �
   have hD := measurableSet_invariants_setOf_lt_limsup_birkhoffAverage hf.measurable hψm ε
   have hsub := setOf_lt_limsup_birkhoffAverage_subset f ψ ε
   have hfin := (measure_mono hsub).trans_lt (hf.measure_exists_lt_birkhoffAverage_lt_top hψ hε)
-  have h := hf.mul_measureReal_inter_le_setIntegral hψ hε.le hD
+  have h := hf.mul_measureReal_inter_exists_lt_birkhoffAverage_le_setIntegral hψ hε.le hD
   rw [inter_eq_left.2 hsub] at h
   have h' := le_of_mul_le_mul_left ((h.trans (h0 _ hD hfin)).trans_eq (mul_zero ε).symm) hε
   exact (measureReal_eq_zero_iff hfin.ne).1 (le_antisymm h' measureReal_nonneg)
@@ -219,20 +218,6 @@ theorem eventually_norm_sub_lt_of_tendsto_of_norm_sub_le {ι E : Type*} [NormedA
   have h4 : ‖b n - L'‖ < c := mem_ball_iff_norm.1 hn
   rw [h1]
   linarith [hab n]
-
-/-- The weak `L¹` bound for the conditional expectation. -/
-theorem MeasureTheory.ofReal_mul_measure_le_norm_condExp_le {α E : Type*} {m m0 : MeasurableSpace α}
-    {μ : Measure α} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E] {g : α → E}
-    (hg : Integrable g μ) (c : ℝ) :
-    ENNReal.ofReal c * μ {x | c ≤ ‖μ[g | m] x‖} ≤ ∫⁻ x, ‖g x‖ₑ ∂μ :=
-  calc ENNReal.ofReal c * μ {x | c ≤ ‖μ[g | m] x‖}
-      ≤ ENNReal.ofReal c * μ {x | ENNReal.ofReal c ≤ ‖μ[g | m] x‖ₑ} :=
-        mul_le_mul' le_rfl (measure_mono fun x (hx : c ≤ ‖μ[g | m] x‖) ↦
-          (ENNReal.ofReal_le_ofReal hx).trans_eq (ofReal_norm _))
-    _ ≤ ∫⁻ x, ‖μ[g | m] x‖ₑ ∂μ := mul_meas_ge_le_lintegral₀ integrable_condExp.1.enorm _
-    _ = eLpNorm (μ[g | m]) 1 μ := (eLpNorm_one_eq_lintegral_enorm integrable_condExp.1).symm
-    _ ≤ eLpNorm g 1 μ := eLpNorm_condExp_le_eLpNorm _ le_rfl
-    _ = ∫⁻ x, ‖g x‖ₑ ∂μ := eLpNorm_one_eq_lintegral_enorm hg.1
 
 namespace MeasureTheory.MeasurePreserving
 
