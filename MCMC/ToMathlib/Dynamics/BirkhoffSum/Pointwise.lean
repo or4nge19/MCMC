@@ -13,35 +13,44 @@ public import Mathlib.MeasureTheory.MeasurableSpace.Invariants
 /-!
 # Birkhoff's pointwise ergodic theorem
 
-Let `f` preserve a measure `μ` and let `φ : α → ℝ` be integrable.
+Let `f` preserve a measure `μ` and let `φ` be integrable, with values in a real Banach space.
 
 * `MeasureTheory.MeasurePreserving.ae_tendsto_birkhoffAverage_condExp`: if `μ` is σ-finite on the
   σ-algebra `MeasurableSpace.invariants f` of invariant sets (in particular if `μ` is finite), then
   for `μ`-almost every `x` the averages `birkhoffAverage ℝ f φ n x` tend to
-  `μ[φ | MeasurableSpace.invariants f] x`. This holds for `φ` with values in a Banach space.
-* `MeasureTheory.MeasurePreserving.ae_tendsto_birkhoffAverage_zero`, for any measure: if the
-  integral of `φ` vanishes on every invariant set of finite measure, the averages tend to `0`
-  almost everywhere. The one-sided form is
-  `MeasureTheory.MeasurePreserving.ae_eventually_birkhoffAverage_lt`.
+  `μ[φ | MeasurableSpace.invariants f] x`.
+* `MeasureTheory.MeasurePreserving.ae_exists_tendsto_birkhoffAverage`: for any measure, the
+  averages converge almost everywhere; off countably many invariant sets of finite measure they
+  tend to `0`
+  (`MeasureTheory.MeasurePreserving.exists_invariants_measure_lt_top_ae_tendsto_birkhoffAverage_zero`).
+* `MeasureTheory.MeasurePreserving.ae_tendsto_birkhoffAverage_of_setIntegral_eq`, for any measure:
+  the averages tend almost everywhere to every integrable invariant `g` that has the integrals of
+  `φ` on the invariant sets of finite measure; with `g = 0` this is
+  `MeasureTheory.MeasurePreserving.ae_tendsto_birkhoffAverage_zero`. The one-sided form, for a
+  real function, is `MeasureTheory.MeasurePreserving.ae_eventually_birkhoffAverage_lt`.
 
 When `μ` is not σ-finite on the invariant sets, `μ[φ | MeasurableSpace.invariants f]` is `0` by
-definition and the first statement is false: see
+definition and the first statement can fail although the averages converge: see
 `MCMC/ToMathlib/Dynamics/BirkhoffSum/Examples.lean`.
 
 The proof is the one of Yosida and Kakutani. The upper limit of the Birkhoff averages, taken in
 `EReal`, is invariant under `f` (`limsup_birkhoffAverage_apply`), so the set where it exceeds
 `ε > 0` is an invariant set `D` inside the set where some average exceeds `ε`; the maximal ergodic
-lemma on `D` gives `ε * μ D ≤ ∫ x in D, φ x ∂μ`, and `D` has finite measure.
+lemma on `D` gives `ε * μ D ≤ ∫ x in D, φ x ∂μ`, and `D` has finite measure. This gives the real
+case, `MeasureTheory.MeasurePreserving.ae_tendsto_birkhoffAverage_of_setIntegral_eq_real`.
 
-For values in a Banach space the theorem follows from the real case by density: it holds for
-`s.indicator fun _ ↦ e`, and the functions for which it holds are closed in `L¹` by the maximal
-ergodic inequality and the weak `L¹` bound for the conditional expectation
-(`MeasureTheory.ofReal_mul_measure_le_norm_condExp_le`).
+For values in a Banach space the theorem with `condExp` follows from the real case by density: it
+holds for `s.indicator fun _ ↦ e`, and the functions for which it holds are closed in `L¹` by the
+maximal ergodic inequality and the weak `L¹` bound for the conditional expectation
+(`MeasureTheory.ofReal_mul_measure_le_norm_condExp_le`). For any measure, the sets where the upper
+limit of the averages of `‖φ‖` exceeds `1 / (k + 1)` are invariant and of finite measure; on each
+of them the theorem with `condExp` holds for the restricted measure, and off their union the
+averages tend to `0`.
 
 Source: O. Kallenberg, *Foundations of Modern Probability*, 3rd ed., Theorem 25.6 (ergodic
 theorem, Birkhoff) and its proof (Yosida and Kakutani), read from an extracted text of the 3rd
 edition; there `μ` is a probability measure and `φ` is real. The extension to a Banach space by
-density is the standard argument; no source was read for it.
+density and the theorem for any measure are standard arguments; no source was read for them.
 
 Searched on 2026-11-27 (Mathlib `v4.34.1`): `grep -rln "birkhoffAverage" Mathlib` finds
 `Dynamics/BirkhoffSum/{Average, NormedSpace, QuasiMeasurePreserving}.lean` and
@@ -76,7 +85,6 @@ theorem frequently_lt_birkhoffAverage_of_frequently_lt_apply (hab : b < a)
   rintro n ⟨han, hn, hn0⟩
   have hn0' : (0 : ℝ) < n := Nat.cast_pos.2 hn0
   rw [birkhoffAverage, smul_eq_mul, lt_inv_mul_iff₀ hn0'] at han
-  show b < birkhoffAverage ℝ f g (n + 1) x
   rw [birkhoffAverage, smul_eq_mul, Nat.cast_add_one, lt_inv_mul_iff₀ (by positivity),
     birkhoffSum_succ_apply']
   nlinarith
@@ -112,11 +120,28 @@ theorem limsup_birkhoffAverage_apply (f : α → α) (g : α → ℝ) (x : α) :
       (EReal.coe_lt_coe_iff.1 hza) ((frequently_lt_of_lt_limsup (h := ha)).mono
         fun n hn ↦ EReal.coe_lt_coe_iff.1 hn)).mono fun n hn ↦ (EReal.coe_lt_coe_iff.2 hn).le)
 
+/-- The set where the upper limit of the Birkhoff averages exceeds `ε` is invariant. -/
+theorem measurableSet_invariants_setOf_lt_limsup_birkhoffAverage [MeasurableSpace α]
+    (hf : Measurable f) (hg : Measurable g) (ε : ℝ) :
+    MeasurableSet[invariants f]
+      {x | (ε : EReal) < limsup (fun n ↦ ((birkhoffAverage ℝ f g n x : ℝ) : EReal)) atTop} :=
+  ⟨measurableSet_lt measurable_const (.limsup fun n ↦
+    (measurable_birkhoffAverage ℝ hf hg n).coe_real_ereal), by
+    ext x; simp only [mem_preimage, mem_ofPred_eq, limsup_birkhoffAverage_apply]⟩
+
+/-- Where the upper limit of the Birkhoff averages exceeds `ε`, some average exceeds `ε`. -/
+theorem setOf_lt_limsup_birkhoffAverage_subset (f : α → α) (g : α → ℝ) (ε : ℝ) :
+    {x | (ε : EReal) < limsup (fun n ↦ ((birkhoffAverage ℝ f g n x : ℝ) : EReal)) atTop} ⊆
+      {x | ∃ n, ε < birkhoffAverage ℝ f g (n + 1) x} := fun x
+    (hx : (ε : EReal) < limsup (fun n ↦ ((birkhoffAverage ℝ f g n x : ℝ) : EReal)) atTop) ↦
+  ((frequently_lt_of_lt_limsup (h := hx)).and_eventually (eventually_gt_atTop 0)).exists.elim
+    fun n hn ↦ ⟨n - 1, by rw [Nat.sub_add_cancel hn.2]; exact EReal.coe_lt_coe_iff.1 hn.1⟩
+
 end Limsup
 
 namespace MeasureTheory.MeasurePreserving
 
-variable {α : Type*} [MeasurableSpace α] {μ : Measure α} {f : α → α} {φ ψ : α → ℝ}
+variable {α : Type*} [MeasurableSpace α] {μ : Measure α} {f : α → α} {ψ : α → ℝ}
 
 /-- If the integral of a measurable integrable `ψ` is nonpositive on every invariant set of finite
 measure, the set where the upper limit of its Birkhoff averages exceeds `ε > 0` is null. -/
@@ -125,16 +150,8 @@ theorem measure_lt_limsup_birkhoffAverage_eq_zero (hf : MeasurePreserving f μ �
     (h0 : ∀ s, MeasurableSet[invariants f] s → μ s < ∞ → ∫ x in s, ψ x ∂μ ≤ 0) {ε : ℝ}
     (hε : 0 < ε) :
     μ {x | (ε : EReal) < limsup (fun n ↦ ((birkhoffAverage ℝ f ψ n x : ℝ) : EReal)) atTop} = 0 := by
-  have hD : MeasurableSet[invariants f]
-      {x | (ε : EReal) < limsup (fun n ↦ ((birkhoffAverage ℝ f ψ n x : ℝ) : EReal)) atTop} :=
-    ⟨measurableSet_lt measurable_const (.limsup fun n ↦
-      (measurable_birkhoffAverage ℝ hf.measurable hψm n).coe_real_ereal), by
-      ext x; simp only [mem_preimage, mem_ofPred_eq, limsup_birkhoffAverage_apply]⟩
-  have hsub : {x | (ε : EReal) < limsup (fun n ↦ ((birkhoffAverage ℝ f ψ n x : ℝ) : EReal)) atTop} ⊆
-      {x | ∃ n, ε < birkhoffAverage ℝ f ψ (n + 1) x} := fun x
-      (hx : (ε : EReal) < limsup (fun n ↦ ((birkhoffAverage ℝ f ψ n x : ℝ) : EReal)) atTop) ↦
-    ((frequently_lt_of_lt_limsup (h := hx)).and_eventually (eventually_gt_atTop 0)).exists.elim
-      fun n hn ↦ ⟨n - 1, by rw [Nat.sub_add_cancel hn.2]; exact EReal.coe_lt_coe_iff.1 hn.1⟩
+  have hD := measurableSet_invariants_setOf_lt_limsup_birkhoffAverage hf.measurable hψm ε
+  have hsub := setOf_lt_limsup_birkhoffAverage_subset f ψ ε
   have hfin := (measure_mono hsub).trans_lt (hf.measure_exists_lt_birkhoffAverage_lt_top hψ hε)
   have h := hf.mul_measureReal_inter_le_setIntegral hψ hε.le hD
   rw [inter_eq_left.2 hsub] at h
@@ -162,38 +179,32 @@ theorem ae_eventually_birkhoffAverage_lt (hf : MeasurePreserving f μ μ) (hψ :
   exact (eventually_lt_of_limsup_lt ((not_lt.1 (hx k)).trans_lt
     (EReal.coe_lt_coe_iff.2 hk))).mono fun n hn ↦ EReal.coe_lt_coe_iff.1 hn
 
-/-- For any measure: if the integral of an integrable `ψ` vanishes on every invariant set of
-finite measure, its Birkhoff averages tend to `0` almost everywhere. -/
-theorem ae_tendsto_birkhoffAverage_zero (hf : MeasurePreserving f μ μ) (hψ : Integrable ψ μ)
-    (h0 : ∀ s, MeasurableSet[invariants f] s → μ s < ∞ → ∫ x in s, ψ x ∂μ = 0) :
-    ∀ᵐ x ∂μ, Tendsto (fun n ↦ birkhoffAverage ℝ f ψ n x) atTop (𝓝 0) := by
-  have h1 := hf.ae_eventually_birkhoffAverage_lt hψ fun s hs hμs ↦ (h0 s hs hμs).le
-  have h2 := hf.ae_eventually_birkhoffAverage_lt hψ.neg fun s hs hμs ↦ by
-    simp [integral_neg, h0 s hs hμs]
-  filter_upwards [h1, h2] with x hx1 hx2
-  refine tendsto_order.2 ⟨fun a ha ↦ ?_, fun a ha ↦ hx1 a ha⟩
-  refine (hx2 (-a) (neg_pos.2 ha)).mono fun n hn ↦ ?_
-  rw [birkhoffAverage_neg_apply] at hn
-  exact neg_lt_neg_iff.1 hn
-
-/-- Birkhoff's pointwise ergodic theorem for a real function; the statement for functions with
-values in a Banach space is `MeasureTheory.MeasurePreserving.ae_tendsto_birkhoffAverage_condExp`. -/
-theorem ae_tendsto_birkhoffAverage_condExp_real (hf : MeasurePreserving f μ μ)
-    [SigmaFinite (μ.trim (invariants_le f))] (hφ : Integrable φ μ) :
-    ∀ᵐ x ∂μ, Tendsto (fun n ↦ birkhoffAverage ℝ f φ n x) atTop
-      (𝓝 (μ[φ | invariants f] x)) := by
-  have hinv : (μ[φ | invariants f]) ∘ f = μ[φ | invariants f] :=
-    comp_eq_of_measurable_invariants stronglyMeasurable_condExp.measurable
-  have h0 : ∀ s, MeasurableSet[invariants f] s → μ s < ∞ →
-      ∫ x in s, (φ - μ[φ | invariants f]) x ∂μ = 0 := fun s hs _ ↦ by
-    simp only [Pi.sub_apply]
-    rw [integral_sub hφ.integrableOn integrable_condExp.integrableOn,
-      setIntegral_condExp (invariants_le f) hφ hs, sub_self]
-  filter_upwards [hf.ae_tendsto_birkhoffAverage_zero (hφ.sub integrable_condExp) h0] with x hx
-  have h := hx.add_const (μ[φ | invariants f] x)
-  rw [zero_add] at h
-  refine h.congr' ((eventually_ne_atTop 0).mono fun n hn ↦ ?_)
-  rw [birkhoffAverage_sub_apply, birkhoffAverage_apply_of_comp_eq ℝ hinv (Nat.cast_ne_zero.2 hn),
+/-- For any measure, real functions: the Birkhoff averages of an integrable `φ` tend almost
+everywhere to every integrable invariant `g` that has the integrals of `φ` on the invariant sets
+of finite measure. This is the real case from which
+`MeasureTheory.MeasurePreserving.ae_tendsto_birkhoffAverage_condExp` is proved; the statement for
+functions with values in a Banach space is
+`MeasureTheory.MeasurePreserving.ae_tendsto_birkhoffAverage_of_setIntegral_eq`. -/
+theorem ae_tendsto_birkhoffAverage_of_setIntegral_eq_real {φ g : α → ℝ}
+    (hf : MeasurePreserving f μ μ) (hφ : Integrable φ μ) (hg : Integrable g μ) (hgf : g ∘ f = g)
+    (h : ∀ s, MeasurableSet[invariants f] s → μ s < ∞ → ∫ x in s, g x ∂μ = ∫ x in s, φ x ∂μ) :
+    ∀ᵐ x ∂μ, Tendsto (fun n ↦ birkhoffAverage ℝ f φ n x) atTop (𝓝 (g x)) := by
+  have h0 : ∀ s, MeasurableSet[invariants f] s → μ s < ∞ → ∫ x in s, (φ - g) x ∂μ = 0 :=
+    fun s hs hμs ↦ by
+      simp only [Pi.sub_apply]
+      rw [integral_sub hφ.integrableOn hg.integrableOn, h s hs hμs, sub_self]
+  filter_upwards [hf.ae_eventually_birkhoffAverage_lt (hφ.sub hg) fun s hs hμs ↦ (h0 s hs hμs).le,
+    hf.ae_eventually_birkhoffAverage_lt (hφ.sub hg).neg fun s hs hμs ↦ by
+      rw [integral_neg', h0 s hs hμs, neg_zero]] with x hx1 hx2
+  have hz : Tendsto (fun n ↦ birkhoffAverage ℝ f (φ - g) n x) atTop (𝓝 0) := by
+    refine tendsto_order.2 ⟨fun a ha ↦ ?_, fun a ha ↦ hx1 a ha⟩
+    refine (hx2 (-a) (neg_pos.2 ha)).mono fun n hn ↦ ?_
+    rw [birkhoffAverage_neg_apply] at hn
+    exact neg_lt_neg_iff.1 hn
+  have h' := hz.add_const (g x)
+  rw [zero_add] at h'
+  refine h'.congr' ((eventually_ne_atTop 0).mono fun n hn ↦ ?_)
+  rw [birkhoffAverage_sub_apply, birkhoffAverage_apply_of_comp_eq ℝ hgf (Nat.cast_ne_zero.2 hn),
     sub_add_cancel]
 
 end MeasureTheory.MeasurePreserving
@@ -316,7 +327,9 @@ theorem ae_tendsto_birkhoffAverage_condExp (hf : MeasurePreserving f μ μ)
         ContinuousLinearMap.toSpanSingleton ℝ e ∘ s.indicator (1 : α → ℝ) := by
       funext x
       by_cases hx : x ∈ s <;> simp [hx]
-    filter_upwards [hf.ae_tendsto_birkhoffAverage_condExp_real hint,
+    filter_upwards [hf.ae_tendsto_birkhoffAverage_of_setIntegral_eq_real hint integrable_condExp
+        (comp_eq_of_measurable_invariants stronglyMeasurable_condExp.measurable)
+        fun t ht _ ↦ setIntegral_condExp (invariants_le f) hint ht,
       (ContinuousLinearMap.toSpanSingleton ℝ e).comp_condExp_comm hint (m := invariants f)]
       with x hx hT
     rw [heq, ← hT]
@@ -335,5 +348,94 @@ theorem ae_tendsto_birkhoffAverage_condExp (hf : MeasurePreserving f μ μ)
       hf.quasiMeasurePreserving.birkhoffAverage_ae_eq_of_ae_eq ℝ h12 n] with x hx hc hn
     rw [← hc]
     exact hx.congr hn
+
+/-- Birkhoff's theorem on an invariant set `s` of finite measure, with the conditional expectation
+for the restriction of `μ` to `s`. -/
+theorem ae_tendsto_birkhoffAverage_condExp_restrict (hf : MeasurePreserving f μ μ) {s : Set α}
+    (hs : MeasurableSet[invariants f] s) (hμs : μ s < ∞) (hφ : Integrable φ μ) :
+    ∀ᵐ x ∂μ, x ∈ s → Tendsto (fun n ↦ birkhoffAverage ℝ f φ n x) atTop
+      (𝓝 ((μ.restrict s)[φ | invariants f] x)) := by
+  have hres := hf.restrict_preimage hs.1
+  rw [hs.2] at hres
+  have : IsFiniteMeasure (μ.restrict s) := ⟨by rw [Measure.restrict_apply_univ]; exact hμs⟩
+  exact (ae_restrict_iff' hs.1).1 (hres.ae_tendsto_birkhoffAverage_condExp hφ.restrict)
+
+omit [CompleteSpace E] in
+/-- For any measure: off countably many invariant sets of finite measure, the Birkhoff averages
+of an integrable function tend to `0`. -/
+theorem exists_invariants_measure_lt_top_ae_tendsto_birkhoffAverage_zero
+    (hf : MeasurePreserving f μ μ) (hφ : Integrable φ μ) :
+    ∃ D : ℕ → Set α, (∀ k, MeasurableSet[invariants f] (D k)) ∧ (∀ k, μ (D k) < ∞) ∧
+      ∀ᵐ x ∂μ, (∀ k, x ∉ D k) → Tendsto (fun n ↦ birkhoffAverage ℝ f φ n x) atTop (𝓝 0) := by
+  refine ⟨fun k ↦ {x | ((1 / ((k : ℝ) + 1) : ℝ) : EReal) < limsup (fun n ↦
+      ((birkhoffAverage ℝ f (fun x ↦ ‖hφ.1.mk φ x‖) n x : ℝ) : EReal)) atTop},
+    fun k ↦ measurableSet_invariants_setOf_lt_limsup_birkhoffAverage hf.measurable
+      hφ.1.stronglyMeasurable_mk.norm.measurable _,
+    fun k ↦ (measure_mono (setOf_lt_limsup_birkhoffAverage_subset f _ _)).trans_lt
+      (hf.measure_exists_lt_birkhoffAverage_lt_top (hφ.congr hφ.1.ae_eq_mk).norm
+        (by positivity)), ?_⟩
+  filter_upwards [ae_all_iff.2 fun n ↦
+    hf.quasiMeasurePreserving.birkhoffAverage_ae_eq_of_ae_eq ℝ hφ.1.ae_eq_mk n] with x hn hx
+  refine squeeze_zero_norm (fun n ↦ (congrArg norm (hn n)).trans_le
+      (norm_birkhoffAverage_le ℝ f (hφ.1.mk φ) n x))
+    (tendsto_order.2 ⟨fun a ha ↦ .of_forall fun n ↦ ha.trans_le ?_, fun a ha ↦ ?_⟩)
+  · exact mul_nonneg (inv_nonneg.2 n.cast_nonneg) (Finset.sum_nonneg fun k _ ↦ norm_nonneg _)
+  · obtain ⟨k, hk'⟩ := exists_nat_one_div_lt ha
+    exact (eventually_lt_of_limsup_lt ((not_lt.1 (hx k)).trans_lt
+      (EReal.coe_lt_coe_iff.2 hk'))).mono fun n hn ↦ EReal.coe_lt_coe_iff.1 hn
+
+/-- **Birkhoff's pointwise ergodic theorem, for any measure**: the Birkhoff averages of an
+integrable function with values in a Banach space converge almost everywhere. -/
+theorem ae_exists_tendsto_birkhoffAverage (hf : MeasurePreserving f μ μ) (hφ : Integrable φ μ) :
+    ∀ᵐ x ∂μ, ∃ l, Tendsto (fun n ↦ birkhoffAverage ℝ f φ n x) atTop (𝓝 l) := by
+  obtain ⟨D, hD, hfin, h0⟩ :=
+    hf.exists_invariants_measure_lt_top_ae_tendsto_birkhoffAverage_zero hφ
+  filter_upwards [h0, ae_all_iff.2 fun k ↦
+    hf.ae_tendsto_birkhoffAverage_condExp_restrict (hD k) (hfin k) hφ] with x hx0 hxk
+  by_cases hx : ∃ k, x ∈ D k
+  · exact hx.elim fun k hk ↦ ⟨_, hxk k hk⟩
+  · exact ⟨0, hx0 fun k hk ↦ hx ⟨k, hk⟩⟩
+
+/-- For any measure: if the integral of an integrable `ψ` vanishes on every invariant set of
+finite measure, its Birkhoff averages tend to `0` almost everywhere. -/
+theorem ae_tendsto_birkhoffAverage_zero (hf : MeasurePreserving f μ μ) (hψ : Integrable ψ μ)
+    (h0 : ∀ s, MeasurableSet[invariants f] s → μ s < ∞ → ∫ x in s, ψ x ∂μ = 0) :
+    ∀ᵐ x ∂μ, Tendsto (fun n ↦ birkhoffAverage ℝ f ψ n x) atTop (𝓝 0) := by
+  obtain ⟨D, hD, hfin, hz⟩ :=
+    hf.exists_invariants_measure_lt_top_ae_tendsto_birkhoffAverage_zero hψ
+  have : ∀ k, IsFiniteMeasure (μ.restrict (D k)) := fun k ↦
+    ⟨by rw [Measure.restrict_apply_univ]; exact hfin k⟩
+  have hc : ∀ k, ∀ᵐ x ∂μ, x ∈ D k → (0 : α → E) x = (μ.restrict (D k))[ψ | invariants f] x :=
+    fun k ↦ (ae_restrict_iff' (hD k).1).1 (ae_eq_condExp_of_forall_setIntegral_eq
+      (invariants_le f) hψ.restrict (fun _ _ _ ↦ integrableOn_zero) (fun s hs _ ↦ by
+        rw [Measure.restrict_restrict hs.1, h0 _ (hs.inter (hD k))
+          ((measure_mono inter_subset_right).trans_lt (hfin k))]
+        simp) stronglyMeasurable_zero.aestronglyMeasurable)
+  filter_upwards [hz, ae_all_iff.2 hc, ae_all_iff.2 fun k ↦
+    hf.ae_tendsto_birkhoffAverage_condExp_restrict (hD k) (hfin k) hψ] with x hx0 hxc hxk
+  by_cases hx : ∃ k, x ∈ D k
+  · obtain ⟨k, hk⟩ := hx
+    have h1 := hxk k hk
+    rw [← hxc k hk] at h1
+    exact h1
+  · exact hx0 fun k hk ↦ hx ⟨k, hk⟩
+
+/-- For any measure: the Birkhoff averages of an integrable `φ` tend almost everywhere to every
+integrable invariant `g` that has the integrals of `φ` on the invariant sets of finite
+measure. -/
+theorem ae_tendsto_birkhoffAverage_of_setIntegral_eq {g : α → E} (hf : MeasurePreserving f μ μ)
+    (hφ : Integrable φ μ) (hg : Integrable g μ) (hgf : g ∘ f = g)
+    (h : ∀ s, MeasurableSet[invariants f] s → μ s < ∞ → ∫ x in s, g x ∂μ = ∫ x in s, φ x ∂μ) :
+    ∀ᵐ x ∂μ, Tendsto (fun n ↦ birkhoffAverage ℝ f φ n x) atTop (𝓝 (g x)) := by
+  have h0 : ∀ s, MeasurableSet[invariants f] s → μ s < ∞ → ∫ x in s, (φ - g) x ∂μ = 0 :=
+    fun s hs hμs ↦ by
+      simp only [Pi.sub_apply]
+      rw [integral_sub hφ.integrableOn hg.integrableOn, h s hs hμs, sub_self]
+  filter_upwards [hf.ae_tendsto_birkhoffAverage_zero (hφ.sub hg) h0] with x hx
+  have h' := hx.add_const (g x)
+  rw [zero_add] at h'
+  refine h'.congr' ((eventually_ne_atTop 0).mono fun n hn ↦ ?_)
+  rw [birkhoffAverage_sub_apply, birkhoffAverage_apply_of_comp_eq ℝ hgf (Nat.cast_ne_zero.2 hn),
+    sub_add_cancel]
 
 end MeasureTheory.MeasurePreserving

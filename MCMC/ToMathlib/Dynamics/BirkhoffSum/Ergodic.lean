@@ -12,8 +12,8 @@ public import Mathlib.MeasureTheory.Integral.Average
 /-!
 # Birkhoff's theorem for an ergodic map
 
-Let `f` be ergodic for `μ` and `φ : α → ℝ` integrable. Almost everywhere the Birkhoff averages of
-`φ` tend to
+Let `f` be ergodic for `μ` and `φ` integrable, with values in a real Banach space. Almost
+everywhere the Birkhoff averages of `φ` tend to
 
 * the mean `⨍ x, φ x ∂μ` if `μ` is finite (`Ergodic.ae_tendsto_birkhoffAverage_average`), which is
   `∫ x, φ x ∂μ` on a probability space (`Ergodic.ae_tendsto_birkhoffAverage_integral`);
@@ -23,9 +23,11 @@ Conversely, a measure-preserving map of a probability space is ergodic iff the f
 visits to every measurable set `s` tend almost everywhere to `μ.real s`
 (`MeasureTheory.MeasurePreserving.ergodic_iff_ae_tendsto_birkhoffAverage_indicator`).
 
-All three limits come from `MeasureTheory.MeasurePreserving.ae_tendsto_birkhoffAverage_zero`: an
-invariant set is null or conull, so the integral of `φ - ⨍ x, φ x ∂μ` (of `φ`, when `μ univ = ∞`)
-vanishes on every invariant set of finite measure. No conditional expectation is used.
+The limits come from `MeasureTheory.MeasurePreserving.ae_tendsto_birkhoffAverage_of_setIntegral_eq`
+and `MeasureTheory.MeasurePreserving.ae_tendsto_birkhoffAverage_zero`, which hold for every
+measure: an invariant set is null or conull, so `φ` and the constant `⨍ x, φ x ∂μ` have the same
+integral on every invariant set of finite measure, and when `μ univ = ∞` the integral of `φ`
+vanishes on every such set.
 
 Source: O. Kallenberg, *Foundations of Modern Probability*, 3rd ed., Theorem 25.6 and the
 definition of ergodicity before Lemma 25.5, read from an extracted text of the 3rd edition.
@@ -42,29 +44,20 @@ open scoped ENNReal Topology
 
 namespace Ergodic
 
-variable {α : Type*} [MeasurableSpace α] {μ : Measure α} {f : α → α} {φ : α → ℝ}
+variable {α E : Type*} [MeasurableSpace α] {μ : Measure α} {f : α → α} [NormedAddCommGroup E]
+  [NormedSpace ℝ E] [CompleteSpace E] {φ : α → E}
 
 /-- **Birkhoff's ergodic theorem for an ergodic map** of a finite measure space: the Birkhoff
 averages of an integrable function tend almost everywhere to its mean. -/
 theorem ae_tendsto_birkhoffAverage_average [IsFiniteMeasure μ] (hf : Ergodic f μ)
     (hφ : Integrable φ μ) :
     ∀ᵐ x ∂μ, Tendsto (fun n ↦ birkhoffAverage ℝ f φ n x) atTop (𝓝 (⨍ x, φ x ∂μ)) := by
-  have h0 : ∀ s, MeasurableSet[invariants f] s → μ s < ∞ →
-      ∫ x in s, (φ x - ⨍ y, φ y ∂μ) ∂μ = 0 := fun s hs _ ↦ by
-    rcases hf.toPreErgodic.measure_self_or_compl_eq_zero hs.1 hs.2 with h | h
-    · exact setIntegral_measure_zero _ h
-    · rw [Measure.restrict_eq_self_of_ae_mem (measure_eq_zero_iff_ae_notMem.1 h |>.mono
-        fun x hx ↦ not_not.1 hx), integral_sub_average]
-  filter_upwards [hf.toMeasurePreserving.ae_tendsto_birkhoffAverage_zero
-    (hφ.sub (integrable_const _)) h0] with x hx
-  have h := hx.add_const (⨍ y, φ y ∂μ)
-  rw [zero_add] at h
-  refine h.congr' ((eventually_ne_atTop 0).mono fun n hn ↦ ?_)
-  have hc : (fun _ : α ↦ ⨍ y, φ y ∂μ) ∘ f = fun _ ↦ ⨍ y, φ y ∂μ := rfl
-  have hsub := birkhoffAverage_sub_apply (R := ℝ) (f := f) (g := φ)
-    (g' := fun _ ↦ ⨍ y, φ y ∂μ) n x
-  rw [birkhoffAverage_apply_of_comp_eq ℝ hc (Nat.cast_ne_zero.2 hn)] at hsub
-  exact (congrArg (· + ⨍ y, φ y ∂μ) hsub).trans (sub_add_cancel _ _)
+  refine hf.toMeasurePreserving.ae_tendsto_birkhoffAverage_of_setIntegral_eq hφ
+    (integrable_const _) rfl fun s hs _ ↦ ?_
+  rcases hf.toPreErgodic.measure_self_or_compl_eq_zero hs.1 hs.2 with h | h
+  · rw [setIntegral_measure_zero _ h, setIntegral_measure_zero _ h]
+  · rw [Measure.restrict_eq_self_of_ae_mem (measure_eq_zero_iff_ae_notMem.1 h |>.mono
+      fun x hx ↦ not_not.1 hx), integral_average]
 
 /-- **Birkhoff's ergodic theorem for an ergodic map** of a probability space: the Birkhoff
 averages of an integrable function tend almost everywhere to its integral. -/
