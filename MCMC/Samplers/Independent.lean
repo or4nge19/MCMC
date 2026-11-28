@@ -24,9 +24,8 @@ at rate `(1 - 1/M)ⁿ` from every initial law.
 * `abs_measureReal_acceptReject_const_pow_sub_le`: `|(Pⁿ ∘ₘ μ)(s) - π(s)| ≤ (1 - 1/M)ⁿ` for
   probability measures `γ`, `π = γ.withDensity w` and `μ`.
 * The bound on `w` at every point, not only `γ`-almost everywhere, is needed in both (two
-  `example`s): where `w x = ∞` the chain started at `x` does not move. The other hypotheses are
-  not shown to be needed: measurability of `w`, and the probability measures of the second
-  statement, on which Doeblin's theorem and `MeasureTheory.Measure.real` rest.
+  `example`s): where `w x = ∞` the chain started at `x` does not move. Measurability of `w` is
+  needed in both, and each probability measure of the second statement is needed (`example`s).
 
 ## References
 
@@ -135,4 +134,178 @@ example : ∃ (γ : Measure Bool) (_ : IsProbabilityMeasure γ) (w : Bool → �
     simp [Measure.real, MeasureTheory.withDensity_apply _ (measurableSet_singleton _)] at h
     exact absurd h (by norm_num)
 
+/-- `[IsProbabilityMeasure μ]` is needed in `abs_measureReal_acceptReject_const_pow_sub_le`: the
+initial measure `0`, with every other hypothesis met (`γ` a probability, `w = 1`, `M = 2`). -/
+example {γ : Measure X} [IsProbabilityMeasure γ] :
+    ¬ |(((acceptReject (Kernel.const X γ) fun x y ↦ min 1 ((fun _ ↦ (1 : ℝ≥0∞)) y /
+        (fun _ ↦ (1 : ℝ≥0∞)) x)) ^ (1 : ℕ)) ∘ₘ (0 : Measure X)).real univ -
+      (γ.withDensity fun _ ↦ 1).real univ| ≤ (1 - ((2 : ℝ≥0)⁻¹ : ℝ≥0)) ^ 1 := by
+  rw [Measure.bind_zero_left, MeasureTheory.withDensity_const, one_smul]
+  simp only [Measure.real, Measure.coe_zero, Pi.zero_apply, ENNReal.toReal_zero, measure_univ,
+    ENNReal.toReal_one, zero_sub, abs_neg, abs_one, pow_one, not_le]
+  norm_num
+
+/-- `[IsProbabilityMeasure (γ.withDensity w)]` is needed in
+`abs_measureReal_acceptReject_const_pow_sub_le`: `w = 2`, `M = 2`; the kernel is `γ` and the
+target `2 • γ`. -/
+example {γ μ : Measure X} [IsProbabilityMeasure γ] [IsProbabilityMeasure μ] :
+    (∀ x, (fun _ : X ↦ (2 : ℝ≥0∞)) x ≤ ((2 : ℝ≥0) : ℝ≥0∞)) ∧
+    ¬ |(((acceptReject (Kernel.const X γ) fun x y ↦ min 1 ((fun _ ↦ (2 : ℝ≥0∞)) y /
+        (fun _ ↦ (2 : ℝ≥0∞)) x)) ^ (1 : ℕ)) ∘ₘ μ).real univ -
+      (γ.withDensity fun _ ↦ 2).real univ| ≤ (1 - ((2 : ℝ≥0)⁻¹ : ℝ≥0)) ^ 1 := by
+  refine ⟨fun _ ↦ by simp, ?_⟩
+  have := isMarkovKernel_acceptReject_const (γ := γ) (w := fun _ ↦ 2) measurable_const
+  rw [pow_one, Measure.real, Measure.bind_apply .univ (Kernel.aemeasurable _)]
+  simp only [measure_univ, MeasureTheory.lintegral_const, one_mul]
+  simp [Measure.real]
+  norm_num
+
+/-- `[IsProbabilityMeasure γ]` is needed in `abs_measureReal_acceptReject_const_pow_sub_le`: on
+`Unit`, `γ = 2 • δ`, `w = 1/2` (the target `δ` is a probability), `M = 1`. -/
+example : (∀ x : Unit, (fun _ ↦ (2⁻¹ : ℝ≥0∞)) x ≤ ((1 : ℝ≥0) : ℝ≥0∞)) ∧
+    IsProbabilityMeasure (((2 : ℝ≥0∞) • Measure.dirac ()).withDensity fun _ : Unit ↦ (2⁻¹ : ℝ≥0∞)) ∧
+    ¬ |(((acceptReject (Kernel.const Unit ((2 : ℝ≥0∞) • Measure.dirac ())) fun x y ↦
+        min 1 ((fun _ ↦ (2⁻¹ : ℝ≥0∞)) y / (fun _ ↦ (2⁻¹ : ℝ≥0∞)) x)) ^ (1 : ℕ)) ∘ₘ
+          Measure.dirac ()).real univ -
+      (((2 : ℝ≥0∞) • Measure.dirac ()).withDensity fun _ : Unit ↦ (2⁻¹ : ℝ≥0∞)).real univ| ≤
+        (1 - ((1 : ℝ≥0)⁻¹ : ℝ≥0)) ^ 1 := by
+  have hT : ((2 : ℝ≥0∞) • Measure.dirac ()).withDensity (fun _ : Unit ↦ (2⁻¹ : ℝ≥0∞)) =
+      Measure.dirac () := by
+    rw [MeasureTheory.withDensity_const, smul_smul,
+      ENNReal.inv_mul_cancel (by norm_num) (by norm_num), one_smul]
+  refine ⟨fun _ ↦ by norm_num, by rw [hT]; infer_instance, ?_⟩
+  rw [hT, pow_one, Measure.dirac_bind (Kernel.measurable _),
+    acceptReject_apply (measurable_const.min (measurable_const.div measurable_const))]
+  simp [Measure.real, ENNReal.div_self]
+  rw [tsub_eq_zero_of_le (by norm_num : (1 : ℝ≥0∞) ≤ 2)]
+  norm_num
+
 end ProbabilityTheory.Kernel
+
+/-! ### Measurability of `w` is needed
+
+On `Pair`, two booleans whose measurable sets are those determined by the first, the density `w`
+that is `2` at `⟨false, false⟩` and `1` elsewhere is not measurable, nor is the acceptance
+`min 1 (w y / w x)`, so the accept–reject kernel is `Kernel.id`
+(`ProbabilityTheory.Kernel.acceptReject_of_not_measurable`): the chain never moves. -/
+
+namespace Counterexample
+
+open ProbabilityTheory ProbabilityTheory.Kernel
+
+/-- Two booleans; the measurable sets are those determined by the first. -/
+structure Pair where
+  /-- The first coordinate, which generates the σ-algebra. -/
+  fst : Bool
+  /-- The second coordinate. -/
+  snd : Bool
+
+instance : MeasurableSpace Pair := MeasurableSpace.comap Pair.fst inferInstance
+
+/-- The density: `2` at `⟨false, false⟩`, `1` elsewhere. -/
+noncomputable def pairW (p : Pair) : ℝ≥0∞ := if p.fst || p.snd then 1 else 2
+
+/-- The map `b ↦ ⟨false, b⟩` is measurable from `Bool` with the trivial σ-algebra: the
+σ-algebra of `Pair` does not see the second coordinate. -/
+theorem measurable_pair_mk_false : Measurable[⊥] (Pair.mk false) := fun s ⟨t, _, ht⟩ ↦ by
+  subst ht
+  by_cases h : false ∈ t
+  · convert MeasurableSet.univ (m := ⊥)
+    ext b
+    simpa [Set.preimage] using h
+  · have h0 : Pair.mk false ⁻¹' (Pair.fst ⁻¹' t) = ∅ := by
+      ext b
+      simpa [Set.preimage] using h
+    rw [h0]
+    exact @MeasurableSet.empty _ ⊥
+
+/-- Every set determined by the first coordinate is measurable. -/
+theorem measurableSet_pair_fst_preimage (t : Set Bool) : MeasurableSet (Pair.fst ⁻¹' t) :=
+  ⟨t, trivial, rfl⟩
+
+/-- A function on `Pair` that separates `⟨false, false⟩` from `⟨false, true⟩` is not
+measurable. -/
+theorem not_measurable_pair_of_ne {f : Pair → ℝ≥0∞} (hf : f ⟨false, false⟩ ≠ f ⟨false, true⟩) :
+    ¬ Measurable f := fun h ↦ by
+  have hm := (h.comp measurable_pair_mk_false) (measurableSet_singleton (f ⟨false, false⟩))
+  rcases MeasurableSpace.measurableSet_bot_iff.1 hm with h0 | h0
+  · exact (Set.eq_empty_iff_forall_notMem.1 h0) false rfl
+  · exact hf ((Set.ext_iff.1 h0 true).2 trivial).symm
+
+/-- The acceptance `min 1 (pairW y / pairW x)` is not measurable. -/
+theorem not_measurable_acceptance :
+    ¬ Measurable (Function.uncurry fun x y : Pair ↦ min 1 (pairW y / pairW x)) := fun h ↦ by
+  have hk : Measurable fun b : Pair ↦ (b, (⟨true, true⟩ : Pair)) :=
+    measurable_id.prodMk measurable_const
+  refine not_measurable_pair_of_ne (f := fun b ↦ min 1 (pairW ⟨true, true⟩ / pairW b)) ?_
+    (h.comp hk)
+  simp [pairW]
+
+/-- The accept–reject kernel of the acceptance `min 1 (pairW y / pairW x)` never moves. -/
+theorem acceptReject_pair :
+    acceptReject (Kernel.const Pair (Measure.dirac ⟨true, true⟩))
+      (fun x y ↦ min 1 (pairW y / pairW x)) = Kernel.id :=
+  acceptReject_of_not_measurable not_measurable_acceptance
+
+/-- `pairW` is at least `1`. -/
+theorem one_le_pairW (p : Pair) : 1 ≤ pairW p := by
+  unfold pairW; split_ifs <;> norm_num
+
+/-- `pairW` is at most `2`. -/
+theorem pairW_le_two (p : Pair) : pairW p ≤ (2 : ℝ≥0) := by
+  unfold pairW; split_ifs <;> norm_num
+
+/-- Measurability of `w` is needed in `inv_smul_withDensity_le_acceptReject_const`. -/
+example : ∃ (X : Type) (_ : MeasurableSpace X) (γ : Measure X) (_ : IsProbabilityMeasure γ)
+    (w : X → ℝ≥0∞) (M : ℝ≥0∞), (∀ x, w x ≤ M) ∧ ¬ Measurable w ∧
+      ∃ x, ¬ M⁻¹ • γ.withDensity w ≤
+        acceptReject (Kernel.const X γ) (fun x y ↦ min 1 (w y / w x)) x := by
+  refine ⟨Pair, inferInstance, Measure.dirac ⟨true, true⟩, inferInstance, pairW,
+    (2 : ℝ≥0), pairW_le_two, not_measurable_pair_of_ne (by simp [pairW]), ⟨false, true⟩,
+    fun h ↦ ?_⟩
+  have h1 := Measure.le_iff'.1 h (Pair.fst ⁻¹' {true})
+  rw [acceptReject_pair, Kernel.id_apply,
+    Measure.dirac_apply' _ (measurableSet_pair_fst_preimage _), Measure.smul_apply,
+    withDensity_apply _ (measurableSet_pair_fst_preimage _)] at h1
+  have h2 : (1 : ℝ≥0∞) ≤ ∫⁻ p in Pair.fst ⁻¹' {true}, pairW p ∂Measure.dirac ⟨true, true⟩ := by
+    refine le_trans ?_ (lintegral_mono one_le_pairW)
+    rw [MeasureTheory.setLIntegral_const,
+      Measure.dirac_apply' _ (measurableSet_pair_fst_preimage _)]
+    simp
+  have h3 : (0 : ℝ≥0∞) < ((2 : ℝ≥0) : ℝ≥0∞)⁻¹ •
+      ∫⁻ p in Pair.fst ⁻¹' {true}, pairW p ∂Measure.dirac ⟨true, true⟩ := by
+    rw [smul_eq_mul]
+    exact ENNReal.mul_pos (by simp) (zero_lt_one.trans_le h2).ne'
+  simp [Set.indicator] at h1
+  exact absurd h1 (by simpa using h3.ne')
+
+/-- Measurability of `w` is needed in `abs_measureReal_acceptReject_const_pow_sub_le`. -/
+example : ∃ (X : Type) (_ : MeasurableSpace X) (γ : Measure X) (_ : IsProbabilityMeasure γ)
+    (w : X → ℝ≥0∞) (_ : IsProbabilityMeasure (γ.withDensity w)) (M : ℝ≥0) (μ : Measure X)
+    (_ : IsProbabilityMeasure μ) (s : Set X), (∀ x, w x ≤ M) ∧ MeasurableSet s ∧
+      ¬ Measurable w ∧
+      ¬ |(((acceptReject (Kernel.const X γ) fun x y ↦ min 1 (w y / w x)) ^ (1 : ℕ)) ∘ₘ
+        μ).real s - (γ.withDensity w).real s| ≤ (1 - (M⁻¹ : ℝ≥0)) ^ 1 := by
+  have hg : Measurable fun p : Pair ↦ if p.fst then (1 : ℝ≥0∞) else 2 :=
+    (measurable_of_finite (fun b : Bool ↦ if b then (1 : ℝ≥0∞) else 2)).comp
+      (comap_measurable Pair.fst)
+  have hs := measurableSet_pair_fst_preimage {true}
+  have hle : ∀ t : Set Pair, MeasurableSet t → (⟨true, true⟩ : Pair) ∈ t →
+      (Measure.dirac (⟨true, true⟩ : Pair)).withDensity pairW t = 1 := fun t ht htt ↦ by
+    rw [withDensity_apply _ ht]
+    refine le_antisymm ((setLIntegral_le_lintegral _ _).trans ?_) ?_
+    · refine (lintegral_mono fun p ↦ ?_).trans_eq (lintegral_dirac' _ hg)
+      · rcases p with ⟨_ | _, _ | _⟩ <;> simp [pairW]
+    · refine le_trans ?_ (lintegral_mono one_le_pairW)
+      rw [MeasureTheory.setLIntegral_const, Measure.dirac_apply' _ ht]
+      simp [htt]
+  have hP : IsProbabilityMeasure ((Measure.dirac (⟨true, true⟩ : Pair)).withDensity pairW) :=
+    ⟨hle _ MeasurableSet.univ trivial⟩
+  refine ⟨Pair, inferInstance, Measure.dirac ⟨true, true⟩, inferInstance, pairW, hP, 2,
+    Measure.dirac ⟨false, true⟩, inferInstance, Pair.fst ⁻¹' {true}, pairW_le_two, hs,
+    not_measurable_pair_of_ne (by simp [pairW]), ?_⟩
+  rw [pow_one, acceptReject_pair, Measure.id_comp, Measure.real, Measure.real,
+    hle _ hs rfl, Measure.dirac_apply' _ hs]
+  simp
+
+end Counterexample
