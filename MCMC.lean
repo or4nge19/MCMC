@@ -78,9 +78,11 @@ import MCMC.ToMathlib.Dynamics.BirkhoffSum.Examples
 import MCMC.ToMathlib.Dynamics.BirkhoffSum.LpConvergence
 import MCMC.ToMathlib.Dynamics.BirkhoffSum.MaximalErgodic
 import MCMC.ToMathlib.Dynamics.BirkhoffSum.Pointwise
+import MCMC.ToMathlib.Dynamics.BirkhoffSum.PointwiseENNReal
 import MCMC.ToMathlib.Dynamics.BirkhoffSum.Stationary
 import MCMC.ToMathlib.Dynamics.Ergodic.Ergodic
 import MCMC.ToMathlib.LinearAlgebra.KerRangePow
+import MCMC.ToMathlib.MeasureTheory.Function.ConditionalLExpectation
 import MCMC.ToMathlib.MeasureTheory.Function.L2Space
 import MCMC.ToMathlib.MeasureTheory.Function.LpOrder
 import MCMC.ToMathlib.MeasureTheory.Integral.Lebesgue.Basic
