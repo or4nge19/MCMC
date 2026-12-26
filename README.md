@@ -10,7 +10,7 @@ Formalization of:
 
 ## Build
 
-Lean/Mathlib `v4.34.1` (elan recommended):
+Lean/Mathlib `v4.36.0` (elan recommended):
 ```bash
 lake exe cache get
 lake build MCMC

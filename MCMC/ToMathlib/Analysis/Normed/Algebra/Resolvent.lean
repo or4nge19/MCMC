@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Analysis.Normed.Algebra.Spectrum
 public import Mathlib.Analysis.SpecificLimits.Normed
-public import MCMC.ToMathlib.Analysis.Normed.Algebra.GelfandRadius
+public import Mathlib.Analysis.Normed.Algebra.GelfandRadius
 
 /-!
 # The resolvent beyond the Gelfand radius

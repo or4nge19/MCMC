@@ -23,7 +23,6 @@ gap. Completely positive maps, in particular quantum channels, are positive.
 
 ## Main statements
 
-* `gelfandRadius_le_of_norm_pow_le`: Gelfand radii compare as norms of powers do.
 * `selfAdjoint.mem_interior_Ici_zero`: strictly positive elements are interior points of the
   positive cone of `selfAdjoint A`.
 * `PositiveLinearMap.toSelfAdjoint`, `PositiveLinearMap.gelfandRadius_toSelfAdjoint`,
@@ -47,19 +46,6 @@ self-adjointness as `PositiveLinearMap.map_isSelfAdjoint` and lifts positive map
 -/
 
 open Filter Set Topology
-
-/-- **Comparison of Gelfand radii**: if `‖a ^ n‖ ≤ C * ‖b ^ n‖` for all `n`, then
-`gelfandRadius a ≤ gelfandRadius b`. -/
-theorem gelfandRadius_le_of_norm_pow_le {A B : Type*} [SeminormedRing A] [SeminormedRing B] {a : A}
-    {b : B} {C : ℝ} (h : ∀ n : ℕ, ‖a ^ n‖ ≤ C * ‖b ^ n‖) : gelfandRadius a ≤ gelfandRadius b := by
-  refine le_of_forall_gt_imp_ge_of_dense fun s hs ↦ ?_
-  obtain ⟨D, -, hD⟩ := norm_pow_le_mul_pow_of_gelfandRadius_lt b hs
-  refine gelfandRadius_le_of_bound (C := max C 0 * D) ((gelfandRadius_nonneg b).trans hs.le)
-    fun n ↦ ?_
-  calc ‖a ^ n‖ ≤ C * ‖b ^ n‖ := h n
-    _ ≤ max C 0 * ‖b ^ n‖ := by gcongr; exact le_max_left C 0
-    _ ≤ max C 0 * (D * s ^ n) := mul_le_mul_of_nonneg_left (hD n) (le_max_right C 0)
-    _ = max C 0 * D * s ^ n := by ring
 
 namespace selfAdjoint
 
@@ -155,9 +141,9 @@ theorem norm_pow_le_four_mul_norm_toSelfAdjoint_pow (n : ℕ) :
 theorem gelfandRadius_toSelfAdjoint :
     gelfandRadius f.toSelfAdjoint =
       gelfandRadius (ContinuousLinearMap.mk (f : A →ₗ[ℂ] A) (map_continuous f)) :=
-  le_antisymm (gelfandRadius_le_of_norm_pow_le (C := 1) fun n ↦
+  le_antisymm (gelfandRadius_le_of_norm_pow_le 1 fun n ↦
       (f.norm_toSelfAdjoint_pow_le n).trans_eq (one_mul _).symm)
-    (gelfandRadius_le_of_norm_pow_le (f.norm_pow_le_four_mul_norm_toSelfAdjoint_pow))
+    (gelfandRadius_le_of_norm_pow_le 4 f.norm_pow_le_four_mul_norm_toSelfAdjoint_pow)
 
 /-- The spectral radius of a positive map is the Gelfand radius of its restriction to the
 self-adjoint part. -/
