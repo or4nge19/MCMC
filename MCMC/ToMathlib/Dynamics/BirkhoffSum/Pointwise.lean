@@ -52,9 +52,11 @@ pp. 561–562; there `μ` is a probability measure and `φ` is real. U. Krengel,
 Theorems*, Theorem 2.3 and the remarks after it, read from the publisher preview of the 1985
 edition, §1.2: complex values by real and imaginary parts; if `μ` is σ-finite on the invariant
 sets the limit is the conditional expectation on a set that contains every invariant set of
-finite measure, and the averages vanish off that set. The Banach-valued theorem by density
-from the real case is the argument of Mathlib PR #42078; no paper source for the
-infinite-dimensional case was read.
+finite measure, and the averages vanish off that set. M. Barthmann and S. Farhangi,
+arXiv:2404.05877, Theorem 2.1, read from the ar5iv HTML: for a σ-finite measure-preserving
+system and a Banach space `E`, the averages of an `L¹(E)` function converge almost everywhere
+in the strong topology; they deduce it from the scalar case and cite Krengel, Theorem 4.2.1,
+which was not read. The identification of the limit with `condExp` is not in that statement.
 
 Searched on 2026-12-26 (Mathlib `v4.34.1`): `ls Mathlib/Dynamics/BirkhoffSum` finds
 `Average.lean`, `Basic.lean`, `NormedSpace.lean`, `QuasiMeasurePreserving.lean`. Control:

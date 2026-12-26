@@ -36,8 +36,8 @@ For `p = 2` this is the statement of von Neumann's mean ergodic theorem
 conditional expectation; that theorem is not used here.
 
 Source: O. Kallenberg, *Foundations of Modern Probability*, 3rd ed., Theorem 25.6 (the `Lᵖ` part
-of the statement and of the proof), read from an extracted text of the 3rd edition; there `φ` is
-real.
+of the statement and of the proof), read from the PDF of the 3rd edition, pp. 561–562; there
+`φ` is real.
 
 Searched on 2026-12-26 (Mathlib `v4.34.1`): `rg birkhoffAverage` on the pin finds 121 lines
 (control: `def birkhoffAverage` in `Dynamics/BirkhoffSum/Average.lean`). The same search

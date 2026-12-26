@@ -42,7 +42,7 @@ part of `g` is not integrable the statement is trivial, and otherwise `M` is int
 (`ofReal_partialSups_birkhoffSum_le`, `MeasureTheory.MeasurePreserving.lintegral_birkhoffSum`).
 
 Source: O. Kallenberg, *Foundations of Modern Probability*, 3rd ed., Lemma 25.7 (maximal ergodic
-lemma, Hopf; proof after Garsia), read from an extracted text of the 3rd edition. Kallenberg
+lemma, Hopf; proof after Garsia), read from the PDF of the 3rd edition, p. 561. Kallenberg
 states it for a stationary sequence of integrable random variables.
 
 Searched on 2026-12-26 (Mathlib `v4.34.1`): `ls Mathlib/Dynamics/BirkhoffSum` finds

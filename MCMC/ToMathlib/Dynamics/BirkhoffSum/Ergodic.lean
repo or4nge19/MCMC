@@ -34,7 +34,7 @@ integral on every invariant set of finite measure, and when `μ univ = ∞` the 
 vanishes on every such set.
 
 Source: O. Kallenberg, *Foundations of Modern Probability*, 3rd ed., Theorem 25.6 and the
-definition of ergodicity before Lemma 25.5, read from an extracted text of the 3rd edition.
+definition of ergodicity before Lemma 25.5, read from the PDF of the 3rd edition, pp. 560–561.
 
 Searched on 2026-12-26 (Mathlib `v4.34.1`): `rg birkhoffAverage Mathlib/Dynamics/Ergodic`
 finds nothing. Control: `structure Ergodic` is in `Dynamics/Ergodic/Ergodic.lean`.
