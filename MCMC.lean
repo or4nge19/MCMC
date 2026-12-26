@@ -75,7 +75,9 @@ import MCMC.ToMathlib.Analysis.SpecificLimits.FloorPow
 import MCMC.ToMathlib.Analysis.Subadditive
 import MCMC.ToMathlib.Dynamics.BirkhoffSum.Ergodic
 import MCMC.ToMathlib.Dynamics.BirkhoffSum.Examples
+import MCMC.ToMathlib.Dynamics.BirkhoffSum.Integrable
 import MCMC.ToMathlib.Dynamics.BirkhoffSum.LpConvergence
+import MCMC.ToMathlib.Dynamics.BirkhoffSum.Maximal
 import MCMC.ToMathlib.Dynamics.BirkhoffSum.MaximalErgodic
 import MCMC.ToMathlib.Dynamics.BirkhoffSum.Pointwise
 import MCMC.ToMathlib.Dynamics.BirkhoffSum.PointwiseENNReal
@@ -93,6 +95,7 @@ import MCMC.ToMathlib.MeasureTheory.Measure.CompleteLattice
 import MCMC.ToMathlib.MeasureTheory.Measure.Prod
 import MCMC.ToMathlib.MeasureTheory.Measure.UniformLimit
 import MCMC.ToMathlib.MeasureTheory.Measure.WithDensity
+import MCMC.ToMathlib.MeasureTheory.Function.LpSeminorm.Indicator
 import MCMC.ToMathlib.MeasureTheory.Integral.Lebesgue.Map
 import MCMC.ToMathlib.MeasureTheory.Measure.Trim
 import MCMC.ToMathlib.MeasureTheory.Order.Lattice

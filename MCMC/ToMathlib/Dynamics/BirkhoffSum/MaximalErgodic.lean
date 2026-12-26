@@ -5,10 +5,10 @@ Authors: Matteo Cipollina
 -/
 module
 
+public import MCMC.ToMathlib.Dynamics.BirkhoffSum.Integrable
 public import MCMC.ToMathlib.MeasureTheory.Integral.Lebesgue.Map
 public import MCMC.ToMathlib.MeasureTheory.Order.Lattice
 public import Mathlib.Analysis.RCLike.Basic
-public import Mathlib.Dynamics.BirkhoffSum.Average
 public import Mathlib.Dynamics.Ergodic.MeasurePreserving
 public import Mathlib.MeasureTheory.Integral.Bochner.Set
 public import Mathlib.MeasureTheory.MeasurableSpace.Invariants
@@ -63,20 +63,11 @@ section Measurable
 variable {α M : Type*} [MeasurableSpace α] [AddCommMonoid M] [MeasurableSpace M]
   [MeasurableAdd₂ M] {f : α → α} {g : α → M}
 
-theorem measurable_birkhoffSum (hf : Measurable f) (hg : Measurable g) (n : ℕ) :
-    Measurable (birkhoffSum f g n) :=
-  Finset.measurable_sum _ fun k _ ↦ hg.comp (hf.iterate k)
-
 theorem aemeasurable_birkhoffSum {μ : Measure α} (hf : Measure.QuasiMeasurePreserving f μ μ)
     (hg : AEMeasurable g μ) (n : ℕ) : AEMeasurable (birkhoffSum f g n) μ := by
   refine (Finset.aemeasurable_sum (Finset.range n) fun k _ ↦
     hg.comp_quasiMeasurePreserving (hf.iterate k)).congr (.of_forall fun x ↦ ?_)
   simp [birkhoffSum]
-
-theorem measurable_birkhoffAverage (R : Type*) [DivisionSemiring R] [Module R M]
-    [MeasurableConstSMul R M] (hf : Measurable f) (hg : Measurable g) (n : ℕ) :
-    Measurable (birkhoffAverage R f g n) :=
-  (measurable_birkhoffSum hf hg n).const_smul _
 
 end Measurable
 

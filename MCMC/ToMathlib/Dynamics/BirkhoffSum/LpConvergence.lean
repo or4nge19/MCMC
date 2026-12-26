@@ -6,6 +6,8 @@ Authors: Matteo Cipollina
 module
 
 public import MCMC.ToMathlib.Dynamics.BirkhoffSum.Ergodic
+public import MCMC.ToMathlib.MeasureTheory.Function.LpSeminorm.Indicator
+public import Mathlib.MeasureTheory.Function.ConditionalExpectation.Indicator
 public import Mathlib.Probability.IdentDistrib
 
 /-!
@@ -15,8 +17,10 @@ For a map `f` preserving a finite measure `μ` and `φ ∈ Lᵖ(μ)`, `1 ≤ p <
 Banach space, the Birkhoff averages of `φ` tend to `μ[φ | MeasurableSpace.invariants f]` in `Lᵖ`
 (`MeasureTheory.MeasurePreserving.tendsto_eLpNorm_birkhoffAverage_sub_condExp`); for an ergodic
 map of a probability space the limit is the constant `∫ x, φ x ∂μ`
-(`Ergodic.tendsto_eLpNorm_birkhoffAverage_sub_integral`). For `p ≤ 1` the averages of an
-integrable function converge in `Lᵖ`
+(`Ergodic.tendsto_eLpNorm_birkhoffAverage_sub_integral`). If `μ` is σ-finite on the invariant
+sets and `φ` is in `Lᵖ` and integrable, the same `Lᵖ` convergence holds
+(`MeasureTheory.MeasurePreserving.tendsto_eLpNorm_birkhoffAverage_sub_condExp_of_integrable`).
+For `p ≤ 1` the averages of an integrable function on a finite measure space converge in `Lᵖ`
 (`MeasureTheory.MeasurePreserving.tendsto_eLpNorm_birkhoffAverage_sub_condExp_of_le_one`).
 
 The proof is Kallenberg's: the functions `φ ∘ f^[k]` have the law of `φ`, so they are uniformly
@@ -93,6 +97,84 @@ theorem tendsto_eLpNorm_birkhoffAverage_sub_condExp [IsFiniteMeasure μ]
       hφ.aestronglyMeasurable n)
     (hφ.condExp hp) (hf.uniformIntegrable_birkhoffAverage hp hp' hφ).unifIntegrable
     (hf.ae_tendsto_birkhoffAverage_condExp (hφ.integrable hp))
+
+omit [CompleteSpace E] in
+/-- The Birkhoff averages along a measure-preserving map do not increase the `Lᵖ` seminorm,
+`1 ≤ p`. -/
+theorem eLpNorm_birkhoffAverage_le (hf : MeasurePreserving f μ μ) (hp : 1 ≤ p)
+    (hφ : AEStronglyMeasurable φ μ) (n : ℕ) :
+    eLpNorm (birkhoffAverage ℝ f φ n) p μ ≤ eLpNorm φ p μ := by
+  rcases eq_or_ne n 0 with rfl | hn
+  · simp
+  have heq : birkhoffAverage ℝ f φ n = (n : ℝ)⁻¹ • ∑ k ∈ Finset.range n, φ ∘ f^[k] := by
+    ext x
+    simp [birkhoffAverage, birkhoffSum]
+  rw [heq, eLpNorm_const_smul]
+  refine (mul_le_mul' le_rfl (eLpNorm_sum_le hp)).trans_eq ?_
+  simp only [eLpNorm_comp_measurePreserving hφ (hf.iterate _), Finset.sum_const, Finset.card_range,
+    nsmul_eq_mul]
+  rw [Real.enorm_eq_ofReal_abs, abs_inv, Nat.abs_cast,
+    ENNReal.ofReal_inv_of_pos (Nat.cast_pos.2 (Nat.pos_of_ne_zero hn)), ENNReal.ofReal_natCast,
+    ENNReal.inv_mul_cancel_left (Nat.cast_ne_zero.2 hn) (ENNReal.natCast_ne_top n)]
+
+/-- On an invariant set `s`, the `Lᵖ` seminorm, `1 ≤ p`, of the Birkhoff averages minus the
+conditional expectation is at most twice that of `φ`. -/
+theorem eLpNorm_indicator_birkhoffAverage_sub_condExp_le (hf : MeasurePreserving f μ μ)
+    (hp : 1 ≤ p) (hφ : Integrable φ μ) {s : Set α} (hs : MeasurableSet[invariants f] s)
+    (n : ℕ) :
+    eLpNorm (s.indicator (birkhoffAverage ℝ f φ n - μ[φ | invariants f])) p μ ≤
+      2 * eLpNorm (s.indicator φ) p μ := by
+  rw [Set.indicator_sub', ← birkhoffAverage_indicator_of_preimage_eq ℝ hs.2, two_mul]
+  refine (eLpNorm_sub_le hp).trans
+    (add_le_add (hf.eLpNorm_birkhoffAverage_le hp (hφ.aestronglyMeasurable.indicator hs.1) n) ?_)
+  rw [← eLpNorm_congr_ae (condExp_indicator hφ hs)]
+  exact eLpNorm_condExp_le_eLpNorm _ hp
+
+/-- On an invariant set `s` of finite measure, for a measure σ-finite on the invariant sets, the
+Birkhoff averages of `φ ∈ Lᵖ`, integrable, tend in `Lᵖ` to the conditional expectation. -/
+theorem tendsto_eLpNorm_indicator_birkhoffAverage_sub_condExp (hf : MeasurePreserving f μ μ)
+    [SigmaFinite (μ.trim (invariants_le f))] (hp : 1 ≤ p) (hp' : p ≠ ∞) (hφ : MemLp φ p μ)
+    (hφ' : Integrable φ μ) {s : Set α} (hs : MeasurableSet[invariants f] s) (hμs : μ s ≠ ∞) :
+    Tendsto (fun n ↦ eLpNorm (s.indicator (birkhoffAverage ℝ f φ n - μ[φ | invariants f])) p μ)
+      atTop (𝓝 0) := by
+  have hres := hf.restrict_preimage hs.1
+  rw [hs.2] at hres
+  have : IsFiniteMeasure (μ.restrict s) :=
+    ⟨by rw [Measure.restrict_apply_univ]; exact hμs.lt_top⟩
+  refine (hres.tendsto_eLpNorm_birkhoffAverage_sub_condExp hp hp' (hφ.restrict s)).congr
+    fun n ↦ ?_
+  rw [eLpNorm_indicator_eq_eLpNorm_restrict hs.1]
+  refine eLpNorm_congr_ae ?_
+  filter_upwards [condExp_restrict_ae_eq_restrict (invariants_le f) hs hφ'] with x hx
+  rw [Pi.sub_apply, Pi.sub_apply, hx]
+
+/-- **The mean ergodic theorem in `Lᵖ` for a measure σ-finite on the invariant sets**,
+`1 ≤ p < ∞`: for `φ` in `Lᵖ` and integrable, with values in a Banach space, the Birkhoff averages
+of `φ` tend in `Lᵖ` to the conditional expectation of `φ` given the invariant σ-algebra. With
+`MemLp φ p μ` alone the statement is false (`Examples.lean`). -/
+theorem tendsto_eLpNorm_birkhoffAverage_sub_condExp_of_integrable (hf : MeasurePreserving f μ μ)
+    [SigmaFinite (μ.trim (invariants_le f))] (hp : 1 ≤ p) (hp' : p ≠ ∞) (hφ : MemLp φ p μ)
+    (hφ' : Integrable φ μ) :
+    Tendsto (fun n ↦ eLpNorm (birkhoffAverage ℝ f φ n - μ[φ | invariants f]) p μ) atTop
+      (𝓝 0) := by
+  have hS := measurableSet_spanningSets (μ.trim (invariants_le f))
+  have hμS : ∀ i, μ (spanningSets (μ.trim (invariants_le f)) i) ≠ ∞ := fun i ↦ by
+    rw [← trim_measurableSet_eq (invariants_le f) (hS i)]
+    exact (measure_spanningSets_lt_top _ i).ne
+  have htail := ENNReal.Tendsto.const_mul (a := 2) (hφ.tendsto_eLpNorm_indicator_compl hp'
+    (fun i ↦ (hS i).1) (monotone_spanningSets _) (iUnion_spanningSets _))
+    (.inr ENNReal.ofNat_ne_top)
+  rw [mul_zero] at htail
+  refine ENNReal.tendsto_nhds_zero.2 fun ε hε ↦ ?_
+  obtain ⟨i, hi⟩ := (ENNReal.tendsto_nhds_zero.1 htail (ε / 2) (ENNReal.half_pos hε.ne')).exists
+  filter_upwards [ENNReal.tendsto_nhds_zero.1
+    (hf.tendsto_eLpNorm_indicator_birkhoffAverage_sub_condExp hp hp' hφ hφ' (hS i) (hμS i))
+    (ε / 2) (ENNReal.half_pos hε.ne')] with n hn
+  rw [← indicator_self_add_compl (spanningSets (μ.trim (invariants_le f)) i)
+    (birkhoffAverage ℝ f φ n - μ[φ | invariants f])]
+  exact (eLpNorm_add_le hp).trans ((add_le_add hn
+    ((hf.eLpNorm_indicator_birkhoffAverage_sub_condExp_le hp hφ' (hS i).compl n).trans hi)).trans_eq
+    (ENNReal.add_halves ε))
 
 /-- Below `1`: for an integrable function on a finite measure space the averages converge in
 `Lᵖ` for every `p ≤ 1`. In

@@ -8,6 +8,7 @@ module
 public import MCMC.ToMathlib.Dynamics.BirkhoffSum.LpConvergence
 public import MCMC.ToMathlib.Dynamics.BirkhoffSum.PointwiseENNReal
 public import MCMC.ToMathlib.Dynamics.BirkhoffSum.Stationary
+public import Mathlib.Analysis.PSeries
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 public import Mathlib.Analysis.SpecialFunctions.NonIntegrable
 public import Mathlib.Dynamics.Ergodic.AddCircle
@@ -43,6 +44,11 @@ Hypotheses that cannot be dropped:
   only through Mathlib's conditional expectation of a function that is not integrable being `0`,
   and for an integrable function the averages converge in `Lᵖ` for every `p ≤ 1`
   (`MeasureTheory.MeasurePreserving.tendsto_eLpNorm_birkhoffAverage_sub_condExp_of_le_one`);
+* integrability in
+  `MeasureTheory.MeasurePreserving.tendsto_eLpNorm_birkhoffAverage_sub_condExp_of_integrable`
+  (a measure σ-finite on the invariant sets, `φ ∈ Lᵖ`): the identity map of `ℕ` with the counting
+  measure and `k ↦ 1 / (k + 1)`, which is in `L²` and not integrable; Mathlib's conditional
+  expectation of it is `0`, and the averages, equal to the function, do not tend to it;
 * `0 ≤ c` in
   `MeasurePreserving.ofReal_mul_measure_exists_lt_birkhoffAverage_add_setLIntegral_le`: for the
   identity map of a point of mass `1`, `g = -1` and `c = -2` the left side is `1` and the right
@@ -350,6 +356,49 @@ example : ∃ (μ : Measure ℝ) (φ : ℝ → ℝ), IsFiniteMeasure μ ∧ Meas
     exact hx'.1.ne' (inv_eq_zero.1 hx)
   have h5 := Measure.restrict_eq_zero.1 (ae_eq_bot.1 (eventually_false_iff_eq_bot.1 h4))
   simp at h5
+
+/-- `Integrable φ μ` cannot be dropped from
+`MeasureTheory.MeasurePreserving.tendsto_eLpNorm_birkhoffAverage_sub_condExp_of_integrable`: the
+identity map of `ℕ` with the counting measure, which is σ-finite on the invariant sets, and
+`k ↦ 1 / (k + 1)`, which is in `L²` and not integrable. -/
+example : ∃ φ : ℕ → ℝ,
+    MeasurePreserving (id : ℕ → ℕ) (Measure.count : Measure ℕ) Measure.count ∧
+    SigmaFinite ((Measure.count : Measure ℕ).trim (invariants_le (id : ℕ → ℕ))) ∧
+    MemLp φ 2 (Measure.count : Measure ℕ) ∧ ¬ Integrable φ (Measure.count : Measure ℕ) ∧
+    ¬ Tendsto (fun n ↦ eLpNorm (birkhoffAverage ℝ (id : ℕ → ℕ) φ n -
+      (Measure.count : Measure ℕ)[φ | invariants (id : ℕ → ℕ)]) 2 Measure.count) atTop
+        (𝓝 0) := by
+  have hni : ¬ Integrable (fun k : ℕ ↦ 1 / ((k : ℝ) + 1)) Measure.count := by
+    rw [integrable_count_iff]
+    refine fun h ↦ Real.not_summable_one_div_natCast ((summable_nat_add_iff 1).1 (h.congr ?_))
+    intro k
+    rw [Real.norm_of_nonneg (by positivity), Nat.cast_add_one]
+  have hσ : SigmaFinite ((Measure.count : Measure ℕ).trim
+      (invariants_le (id : ℕ → ℕ))) :=
+    ⟨⟨{ set := fun n ↦ Iic n
+        set_mem := fun _ ↦ trivial
+        finite := fun n ↦ by
+          rw [trim_measurableSet_eq (invariants_le (id : ℕ → ℕ))
+            ⟨measurableSet_Iic, rfl⟩]
+          exact Measure.count_apply_lt_top.2 (finite_Iic n)
+        spanning := iUnion_Iic }⟩⟩
+  have hLp : MemLp (fun k : ℕ ↦ 1 / ((k : ℝ) + 1)) 2 Measure.count := by
+    rw [memLp_two_iff_integrable_sq (measurable_of_countable _).aestronglyMeasurable,
+      integrable_count_iff]
+    refine ((summable_nat_add_iff 1).2 (Real.summable_one_div_nat_pow.2 one_lt_two)).congr ?_
+    intro k
+    rw [Real.norm_of_nonneg (by positivity), Nat.cast_add_one, div_pow, one_pow]
+  refine ⟨fun k ↦ 1 / ((k : ℝ) + 1), .id _, hσ, hLp, hni, fun h ↦ ?_⟩
+  rw [condExp_of_not_integrable hni] at h
+  have hc : eLpNorm (fun k : ℕ ↦ 1 / ((k : ℝ) + 1)) 2 Measure.count = 0 :=
+    tendsto_nhds_unique (tendsto_const_nhds.congr' ((eventually_ne_atTop 0).mono fun n hn ↦ by
+      congr 1
+      ext x
+      rw [Pi.sub_apply, Pi.zero_apply, sub_zero,
+        birkhoffAverage_apply_of_comp_eq ℝ (f := (id : ℕ → ℕ))
+          (g := fun k : ℕ ↦ 1 / ((k : ℝ) + 1)) rfl (Nat.cast_ne_zero.2 hn)])) h
+  have h0 := Measure.ae_count_iff.1 ((eLpNorm_eq_zero_iff (by simp)).1 hc) 0
+  norm_num at h0
 
 end Lp
 

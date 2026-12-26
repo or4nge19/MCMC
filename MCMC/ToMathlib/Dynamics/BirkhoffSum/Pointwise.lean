@@ -125,7 +125,7 @@ theorem measurableSet_invariants_setOf_lt_limsup_birkhoffAverage [MeasurableSpac
     MeasurableSet[invariants f]
       {x | (ε : EReal) < limsup (fun n ↦ ((birkhoffAverage ℝ f g n x : ℝ) : EReal)) atTop} :=
   ⟨measurableSet_lt measurable_const (.limsup fun n ↦
-    (measurable_birkhoffAverage ℝ hf hg n).coe_real_ereal), by
+    (measurable_birkhoffAverage hf hg (n := n)).coe_real_ereal), by
     ext x; simp only [mem_preimage, mem_ofPred_eq, limsup_birkhoffAverage_apply]⟩
 
 /-- Where the upper limit of the Birkhoff averages exceeds `ε`, some average exceeds `ε`. -/

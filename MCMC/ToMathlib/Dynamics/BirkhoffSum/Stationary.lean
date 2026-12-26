@@ -63,7 +63,8 @@ theorem setIntegral_exists_birkhoffSum_comp_pos_nonneg (hT : Measurable T) (hξ 
     0 ≤ ∫ ω in {ω | ∃ n, 0 < birkhoffSum T φ (n + 1) (ξ ω)}, φ (ξ ω) ∂P := by
   have hs : MeasurableSet {y | ∃ n, 0 < birkhoffSum T φ (n + 1) y} := by
     rw [Set.ofPred_exists]
-    exact .iUnion fun n ↦ measurableSet_lt measurable_const (measurable_birkhoffSum hT hφm (n + 1))
+    exact .iUnion fun n ↦
+      measurableSet_lt measurable_const (measurable_birkhoffSum hT hφm (n := n + 1))
   have h0 := ((measurePreserving_map_iff hT hξ).2 h).setIntegral_exists_birkhoffSum_pos_nonneg hφ
   rw [setIntegral_map hs hφ.1 hξ] at h0
   exact h0
