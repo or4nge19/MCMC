@@ -36,10 +36,10 @@ vanishes on every such set.
 Source: O. Kallenberg, *Foundations of Modern Probability*, 3rd ed., Theorem 25.6 and the
 definition of ergodicity before Lemma 25.5, read from an extracted text of the 3rd edition.
 
-Searched on 2026-11-27 (Mathlib `v4.34.1`): `grep -rn "birkhoffAverage" Mathlib/Dynamics/Ergodic`
-finds nothing; `Mathlib/Dynamics/Ergodic/Function.lean` has the almost everywhere constancy of
-invariant functions (`Ergodic.ae_eq_const_of_ae_eq_comp_ae`), used for the conditional
-expectation.
+Searched on 2026-12-26 (Mathlib `v4.34.1`): `rg birkhoffAverage Mathlib/Dynamics/Ergodic`
+finds nothing. Control: `structure Ergodic` is in `Dynamics/Ergodic/Ergodic.lean`.
+`Mathlib/Dynamics/Ergodic/Function.lean` has the almost everywhere constancy of invariant
+functions (`Ergodic.ae_eq_const_of_ae_eq_comp_ae`), used for the conditional expectation.
 -/
 
 @[expose] public section

@@ -108,8 +108,9 @@ theorem tendsto_eLpNorm_birkhoffAverage_comp_sub_condExp_comap {E : Type*} [Norm
   have : IsFiniteMeasure (P.map ξ) := Measure.isFiniteMeasure_map P ξ
   have hmp := (measurePreserving_map_iff hT hξ.aemeasurable).2 h
   refine (hmp.tendsto_eLpNorm_birkhoffAverage_sub_condExp hp hp' hφ).congr fun n ↦ ?_
-  rw [eLpNorm_map_measure ((hmp.quasiMeasurePreserving.aestronglyMeasurable_birkhoffAverage
-    hφ.aestronglyMeasurable n).sub integrable_condExp.1) hξ.aemeasurable]
+  rw [eLpNorm_map_measure ((aestronglyMeasurable_birkhoffAverage (n := n)
+    hmp.quasiMeasurePreserving hφ.aestronglyMeasurable).sub
+    integrable_condExp.1) hξ.aemeasurable]
   refine eLpNorm_congr_ae ((condExp_map_comp_ae_eq (invariants_le T) hξ
     (hφ.integrable hp)).mono fun ω hω ↦ ?_)
   simp only [Function.comp_apply, Pi.sub_apply] at hω ⊢

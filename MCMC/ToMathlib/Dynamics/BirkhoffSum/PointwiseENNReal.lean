@@ -29,8 +29,9 @@ Source: O. Kallenberg, *Foundations of Modern Probability*, 3rd ed., Theorem 25.
 page (p. 561): there `μ` is the law of a random element, a probability measure, and `f ≥ 0` is
 measurable, with no integrability; the limit is a conditional expectation of `f ≥ 0`.
 
-Searched on 2026-11-28 (Mathlib `v4.34.1`): `grep -rn "birkhoff" Mathlib` finds no statement with
-`condLExp` or `ℝ≥0∞`; `grep -rn "birkhoffSum_mono\|birkhoffAverage_mono" Mathlib` finds nothing.
+Searched on 2026-12-26 (Mathlib `v4.34.1`): `rg birkhoff` on the pin finds no statement with
+`condLExp` or `ℝ≥0∞`. Control: `def birkhoffAverage` in `Average.lean`.
+`rg 'birkhoffSum_mono|birkhoffAverage_mono'` finds nothing.
 -/
 
 @[expose] public section

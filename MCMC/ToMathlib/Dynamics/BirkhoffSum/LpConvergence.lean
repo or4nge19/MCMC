@@ -6,6 +6,7 @@ Authors: Matteo Cipollina
 module
 
 public import MCMC.ToMathlib.Dynamics.BirkhoffSum.Ergodic
+public import MCMC.ToMathlib.Dynamics.BirkhoffSum.Integrable
 public import MCMC.ToMathlib.MeasureTheory.Function.LpSeminorm.Indicator
 public import Mathlib.MeasureTheory.Function.ConditionalExpectation.Indicator
 public import Mathlib.Probability.IdentDistrib
@@ -38,26 +39,18 @@ Source: O. Kallenberg, *Foundations of Modern Probability*, 3rd ed., Theorem 25.
 of the statement and of the proof), read from an extracted text of the 3rd edition; there `φ` is
 real.
 
-Searched on 2026-11-27 (Mathlib `v4.34.1`): `grep -rn "birkhoffAverage" Mathlib` finds no
-statement with `eLpNorm` or `Lp` other than the Hilbert space theorem above; the same route is
-Mathlib's `ProbabilityTheory.strong_law_Lp`.
+Searched on 2026-12-26 (Mathlib `v4.34.1`): `rg birkhoffAverage` on the pin finds 121 lines
+(control: `def birkhoffAverage` in `Dynamics/BirkhoffSum/Average.lean`). The same search
+finds no statement with `eLpNorm` or `Lp` other than the Hilbert space theorem above.
+`ProbabilityTheory.strong_law_Lp` is the corresponding `Lᵖ` strong law. Almost everywhere
+strong measurability of the averages is `aestronglyMeasurable_birkhoffAverage` in
+`Integrable.lean`.
 -/
 
 @[expose] public section
 
 open Filter MeasureTheory MeasurableSpace Set
 open scoped ENNReal Topology
-
-/-- The Birkhoff averages of an a.e. strongly measurable function along a quasi measure preserving
-map are a.e. strongly measurable. -/
-theorem MeasureTheory.Measure.QuasiMeasurePreserving.aestronglyMeasurable_birkhoffAverage
-    {α R M : Type*} [MeasurableSpace α] {μ : Measure α} {f : α → α} [DivisionSemiring R]
-    [AddCommMonoid M] [TopologicalSpace M] [ContinuousAdd M] [Module R M]
-    [ContinuousConstSMul R M] {φ : α → M} (hf : Measure.QuasiMeasurePreserving f μ μ)
-    (hφ : AEStronglyMeasurable φ μ) (n : ℕ) :
-    AEStronglyMeasurable (birkhoffAverage R f φ n) μ :=
-  (Finset.aestronglyMeasurable_fun_sum (Finset.range n) fun k _ ↦
-    hφ.comp_quasiMeasurePreserving (hf.iterate k)).const_smul ((n : R)⁻¹)
 
 namespace MeasureTheory.MeasurePreserving
 
@@ -93,8 +86,8 @@ theorem tendsto_eLpNorm_birkhoffAverage_sub_condExp [IsFiniteMeasure μ]
     Tendsto (fun n ↦ eLpNorm (birkhoffAverage ℝ f φ n - μ[φ | invariants f]) p μ) atTop
       (𝓝 0) :=
   tendsto_Lp_finite_of_tendsto_ae hp hp'
-    (fun n ↦ hf.quasiMeasurePreserving.aestronglyMeasurable_birkhoffAverage
-      hφ.aestronglyMeasurable n)
+    (fun n ↦ aestronglyMeasurable_birkhoffAverage (n := n)
+      hf.quasiMeasurePreserving hφ.aestronglyMeasurable)
     (hφ.condExp hp) (hf.uniformIntegrable_birkhoffAverage hp hp' hφ).unifIntegrable
     (hf.ae_tendsto_birkhoffAverage_condExp (hφ.integrable hp))
 
@@ -186,8 +179,8 @@ theorem tendsto_eLpNorm_birkhoffAverage_sub_condExp_of_le_one [IsFiniteMeasure �
       (𝓝 0) := by
   rcases eq_or_ne p 0 with rfl | hp0
   · have h0 : ∀ n, eLpNorm (birkhoffAverage ℝ f φ n - μ[φ | invariants f]) 0 μ = 0 := fun n ↦
-      eLpNorm_exponent_zero ((hf.quasiMeasurePreserving.aestronglyMeasurable_birkhoffAverage
-        hφ.1 n).sub integrable_condExp.1)
+      eLpNorm_exponent_zero ((aestronglyMeasurable_birkhoffAverage (n := n)
+        hf.quasiMeasurePreserving hφ.1).sub integrable_condExp.1)
     simp only [h0]
     exact tendsto_const_nhds
   have h1 := hf.tendsto_eLpNorm_birkhoffAverage_sub_condExp le_rfl ENNReal.one_ne_top
@@ -201,8 +194,8 @@ theorem tendsto_eLpNorm_birkhoffAverage_sub_condExp_of_le_one [IsFiniteMeasure �
   rw [zero_mul] at h2
   exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h2 (fun _ ↦ zero_le)
     fun n ↦ eLpNorm_le_eLpNorm_mul_rpow_measure_univ hp
-      ((hf.quasiMeasurePreserving.aestronglyMeasurable_birkhoffAverage hφ.1 n).sub
-        integrable_condExp.1)
+      ((aestronglyMeasurable_birkhoffAverage (n := n)
+        hf.quasiMeasurePreserving hφ.1).sub integrable_condExp.1)
 
 end MeasureTheory.MeasurePreserving
 
@@ -216,8 +209,8 @@ theorem Ergodic.tendsto_eLpNorm_birkhoffAverage_sub_integral {α E : Type*} [Mea
     Tendsto (fun n ↦ eLpNorm (birkhoffAverage ℝ f φ n - fun _ ↦ ∫ x, φ x ∂μ) p μ) atTop
       (𝓝 0) :=
   tendsto_Lp_finite_of_tendsto_ae hp hp'
-    (fun n ↦ hf.toMeasurePreserving.quasiMeasurePreserving.aestronglyMeasurable_birkhoffAverage
-      hφ.aestronglyMeasurable n)
+    (fun n ↦ aestronglyMeasurable_birkhoffAverage (n := n)
+      hf.toMeasurePreserving.quasiMeasurePreserving hφ.aestronglyMeasurable)
     (memLp_const _)
     (hf.toMeasurePreserving.uniformIntegrable_birkhoffAverage hp hp' hφ).unifIntegrable
     (hf.ae_tendsto_birkhoffAverage_integral (hφ.integrable hp))

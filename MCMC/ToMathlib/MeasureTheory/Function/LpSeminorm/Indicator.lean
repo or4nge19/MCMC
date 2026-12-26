@@ -16,10 +16,10 @@ Staged for `Mathlib/MeasureTheory/Function/LpSeminorm/Indicator.lean`: for `φ �
 an increasing sequence of measurable sets `s i` covering the space, the `Lᵖ` seminorm of
 `(s i)ᶜ.indicator φ` tends to `0` (`MeasureTheory.MemLp.tendsto_eLpNorm_indicator_compl`).
 
-Searched on 2026-11-28 (Mathlib `v4.34.1`): `grep -rn "indicator_compl" Mathlib/MeasureTheory`
-finds one statement, `MeasureTheory.MemLp.exists_eLpNorm_indicator_compl_lt` (some set of finite
-measure, not a given sequence); `MeasureTheory.tendsto_setLIntegral_zero` asks that the measures
-of the sets tend to `0`.
+Searched on 2026-12-26 (Mathlib `v4.34.1`): `rg exists_eLpNorm_indicator_compl` finds
+`MeasureTheory.MemLp.exists_eLpNorm_indicator_compl_lt` (some set of finite measure, not a
+given sequence). Control: that name is in `MeasureTheory/Function/LpSeminorm/Indicator.lean`.
+`MeasureTheory.tendsto_setLIntegral_zero` asks that the measures of the sets tend to `0`.
 -/
 
 @[expose] public section

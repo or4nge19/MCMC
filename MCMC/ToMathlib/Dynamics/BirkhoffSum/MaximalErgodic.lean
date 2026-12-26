@@ -45,12 +45,14 @@ Source: O. Kallenberg, *Foundations of Modern Probability*, 3rd ed., Lemma 25.7 
 lemma, Hopf; proof after Garsia), read from an extracted text of the 3rd edition. Kallenberg
 states it for a stationary sequence of integrable random variables.
 
-Searched on 2026-11-27 (Mathlib `v4.34.1`): `grep -rln "birkhoffAverage\|birkhoffSum" Mathlib`
-finds `Dynamics/BirkhoffSum/{Basic, Average, NormedSpace, QuasiMeasurePreserving}.lean` and
-`Analysis/InnerProductSpace/MeanErgodic.lean` (algebra, equicontinuity, a.e. congruence, von
-Neumann's theorem); `grep -rni "maximal ergodic\|pointwise ergodic\|Hopf" Mathlib` finds only Hopf
-algebras; `grep -rn "measurable_birkhoff\|norm_birkhoff" Mathlib` finds nothing;
-`MeasureTheory.MeasurePreserving.lintegral_comp` asks for a measurable integrand.
+Searched on 2026-12-26 (Mathlib `v4.34.1`): `ls Mathlib/Dynamics/BirkhoffSum` finds
+`Average.lean`, `Basic.lean`, `NormedSpace.lean`, `QuasiMeasurePreserving.lean`. Control:
+`def birkhoffAverage` in `Average.lean`. `rg 'maximal ergodic|pointwise ergodic'` on
+`Mathlib` finds nothing; `rg Hopf` finds Hopf algebras. `rg birkhoffMax` finds nothing.
+Mathlib master has `Maximal.lean` (#34031); its integrable Hopf statement is
+`setIntegral_birkhoffSumSup_nonneg`, derived in this library's `Maximal.lean` from
+`setIntegral_exists_birkhoffSum_pos_nonneg` below. `MeasurePreserving.lintegral_comp` asks
+for a measurable integrand.
 -/
 
 @[expose] public section

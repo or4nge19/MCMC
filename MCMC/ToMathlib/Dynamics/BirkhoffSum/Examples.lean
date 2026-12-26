@@ -54,9 +54,9 @@ Hypotheses that cannot be dropped:
   identity map of a point of mass `1`, `g = -1` and `c = -2` the left side is `1` and the right
   side is `0`.
 
-Searched on 2026-11-28 (Mathlib `v4.34.1`):
-`grep -rln "Ergodic" Mathlib | xargs grep -ln "Measure.count"` finds nothing; the ergodicity of
-the translation of `ℤ` is not in Mathlib.
+Searched on 2026-12-26 (Mathlib `v4.34.1`): `rg Measure.count Mathlib/Dynamics/Ergodic`
+finds nothing. Control: `structure Ergodic` is in `Dynamics/Ergodic/Ergodic.lean`. The
+ergodicity of the translation of `ℤ` is not in Mathlib.
 -/
 
 @[expose] public section

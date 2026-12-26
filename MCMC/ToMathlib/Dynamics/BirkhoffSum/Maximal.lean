@@ -6,6 +6,7 @@ Authors: Lua Viana Reis
 module
 
 public import MCMC.ToMathlib.Dynamics.BirkhoffSum.Integrable
+public import MCMC.ToMathlib.Dynamics.BirkhoffSum.MaximalErgodic
 public import Mathlib.Dynamics.Ergodic.MeasurePreserving
 public import Mathlib.MeasureTheory.Integral.Bochner.Set
 
@@ -24,7 +25,9 @@ Mathlib's `BirkhoffSum/Integrable.lean` (staged beside this file), `partialSups_
 `birkhoffMax_succ` is proved by induction with `partialSups_succ`;
 `lt_birkhoffAverage_iff_lt_birkhoffSum` uses `birkhoffAverage_apply_of_comp_eq`; the null
 measurability of `(birkhoffMax f g n).support` comes from `Function.support_eq_preimage`.
-Statements, names and the other proofs are those of Mathlib.
+Statements and names are those of Mathlib. The integrable Hopf statement
+`setIntegral_birkhoffSumSup_nonneg` is the set-rewriting of
+`MeasurePreserving.setIntegral_exists_birkhoffSum_pos_nonneg` in `MaximalErgodic.lean`.
 
 In this file we prove two closely related versions of maximal ergodic theorem for a
 measure-preserving map `f`.
@@ -62,10 +65,11 @@ recurrence relation $M_{n+1} = g + M_n ∘ f$ in the set where $M_{n+1} > 0$ (`b
 so by monotonicity of $M_n$, $M_n ≤ 1_{\{M_n > 0\}} g + M_n ∘ f$ pointwise
 (`birkhoffMax_le_indicator_add_comp`). Integrating this inequality and using
 that `f` preserves `μ`, we conclude that $\int_{\{M_n > 0\}} g$ is nonnegative
-(`setIntegral_support_birkhoffMax_nonneg`). The sets $\{M_n > 0\}$ increase to the set where
-`birkhoffSumSup f g` is positive (`setOf_birkhoffSumSup_pos_eq_iUnion_birkhoffMax_support`), so
-`setIntegral_birkhoffSumSup_nonneg` follows by passing to the limit
-(`tendsto_setIntegral_support_birkhoffMax`).
+(`setIntegral_support_birkhoffMax_nonneg`). The set where `birkhoffSumSup f g` is positive is
+the set where some Birkhoff sum of positive length is positive
+(`setOf_birkhoffSumSup_pos_eq_exists_birkhoffSum_succ`), so
+`setIntegral_birkhoffSumSup_nonneg` is
+`MeasurePreserving.setIntegral_exists_birkhoffSum_pos_nonneg`.
 
 For `0 ≤ a`, the set where `a < birkhoffAverageSup f g` equals the set where
 `birkhoffSumSup f (g - a)` is positive (`lt_birkhoffAverageSup_iff_lt_birkhoffSumSup`). Applying
@@ -212,6 +216,21 @@ lemma setOf_birkhoffSumSup_pos_eq_iUnion_birkhoffMax_support :
   simp_rw [birkhoffSumSup_eq_iSup_birkhoffMax, lt_iSup_iff, Set.ofPred_exists, EReal.coe_pos,
     birkhoffMax_nonneg.lt_iff_ne, Function.support, ne_comm]
 
+lemma zero_lt_birkhoffSumSup_iff :
+    0 < birkhoffSumSup f g x ↔ ∃ n, 0 < birkhoffSum f g (n + 1) x := by
+  simp only [birkhoffSumSup, lt_iSup_iff]
+  constructor
+  · rintro ⟨n, hn⟩
+    cases n with
+    | zero => simp [birkhoffSum_zero_apply] at hn
+    | succ n => exact ⟨n, EReal.coe_pos.1 hn⟩
+  · rintro ⟨n, hn⟩
+    exact ⟨n + 1, EReal.coe_pos.2 hn⟩
+
+lemma setOf_birkhoffSumSup_pos_eq_exists_birkhoffSum_succ :
+    {x | 0 < birkhoffSumSup f g x} = {x | ∃ n, 0 < birkhoffSum f g (n + 1) x} :=
+  Set.ext fun _ ↦ zero_lt_birkhoffSumSup_iff
+
 theorem lt_birkhoffAverage_iff_lt_birkhoffSum {a : ℝ} (ha : 0 ≤ a) :
     a < birkhoffAverage ℝ f g n x ↔ 0 < birkhoffSum f (g - fun _ ↦ a) n x := by
   by_cases! hn : n = 0
@@ -253,9 +272,8 @@ lemma tendsto_setIntegral_support_birkhoffMax
 theorem setIntegral_birkhoffSumSup_nonneg
     (hf : MeasurePreserving f μ μ) (hg : Integrable g μ) :
     0 ≤ ∫ x in {x | 0 < birkhoffSumSup f g x}, g x ∂μ := by
-  apply ge_of_tendsto' (tendsto_setIntegral_support_birkhoffMax μ hf.quasiMeasurePreserving hg)
-  intro n
-  exact setIntegral_support_birkhoffMax_nonneg μ hf hg
+  rw [setOf_birkhoffSumSup_pos_eq_exists_birkhoffSum_succ]
+  exact hf.setIntegral_exists_birkhoffSum_pos_nonneg hg
 
 /-- The cumulative distribution function of `birkhoffAverageSup` at `a` is less than or equal to the
 integral of `g` on the set where `a < birkhoffAverageSup f g x`. -/

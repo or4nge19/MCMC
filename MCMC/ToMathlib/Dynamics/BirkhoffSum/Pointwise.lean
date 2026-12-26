@@ -47,22 +47,33 @@ of them the theorem with `condExp` holds for the restricted measure, and off the
 averages tend to `0`.
 
 Source: O. Kallenberg, *Foundations of Modern Probability*, 3rd ed., Theorem 25.6 (ergodic
-theorem, Birkhoff) and its proof (Yosida and Kakutani), read from an extracted text of the 3rd
-edition; there `μ` is a probability measure and `φ` is real. The extension to a Banach space by
-density and the theorem for any measure are standard arguments; no source was read for them.
+theorem, Birkhoff) and its proof (Yosida and Kakutani), read from the PDF of the 3rd edition,
+pp. 561–562; there `μ` is a probability measure and `φ` is real. U. Krengel, *Ergodic
+Theorems*, Theorem 2.3 and the remarks after it, read from the publisher preview of the 1985
+edition, §1.2: complex values by real and imaginary parts; if `μ` is σ-finite on the invariant
+sets the limit is the conditional expectation on a set that contains every invariant set of
+finite measure, and the averages vanish off that set. The Banach-valued theorem by density
+from the real case is the argument of Mathlib PR #42078; no paper source for the
+infinite-dimensional case was read.
 
-Searched on 2026-11-27 (Mathlib `v4.34.1`): `grep -rln "birkhoffAverage" Mathlib` finds
-`Dynamics/BirkhoffSum/{Average, NormedSpace, QuasiMeasurePreserving}.lean` and
-`Analysis/InnerProductSpace/MeanErgodic.lean`, none with an almost everywhere limit;
-`grep -rni "pointwise ergodic" Mathlib` finds nothing. Mathlib's
-`tendsto_birkhoffAverage_apply_sub_birkhoffAverage` compares the averages at `x` and `f x` when
-`g (f^[n] x) - g x` is bounded; `limsup_birkhoffAverage_apply` has no hypothesis.
-Outside Mathlib: the repository `or4nge19/GibbsMeasure` has the maximal inequality and the
-pointwise theorem for actions of abelian groups along regular sequences of finite sets
-(`GibbsMeasure/Mathlib/Dynamics/Ergodic/{MaximalInequality, Pointwise}.lean`, a covering argument),
-which does not cover a single map that is not invertible; nothing is ported from it. A web search
-found two public Lean 4 projects on Birkhoff's theorem (`mseri/BET` and
-`lua-vr/BirkhoffErgodicThm` on Reservoir); they were not read and nothing is taken from them.
+Searched on 2026-12-26 (Mathlib `v4.34.1`): `ls Mathlib/Dynamics/BirkhoffSum` finds
+`Average.lean`, `Basic.lean`, `NormedSpace.lean`, `QuasiMeasurePreserving.lean`. Control:
+`def birkhoffAverage` is in `Average.lean`; `rg birkhoffAverage` on the pin finds 121 lines.
+`rg 'ae_tendsto_birkhoffAverage|birkhoffMax'` on `Mathlib` finds nothing. Mathlib's
+`tendsto_birkhoffAverage_apply_sub_birkhoffAverage` compares the averages at `x` and `f x`
+when `g (f^[n] x) - g x` is bounded. `limsup_birkhoffAverage_apply` is proved in this file;
+`rg limsup_birkhoffAverage` on the pin finds nothing (control:
+`birkhoffAverage_apply_sub_birkhoffAverage` in `Average.lean`). Mathlib master has
+`Integrable.lean` and `Maximal.lean` (#34031). The pointwise theorem is open PR #42078,
+named `ae_tendsTo_birkhoffAverage_condExp`, for a probability measure. Mathlib's name for
+this limit is `tendsto`; `tendsTo` on the pin is the Euler-product API in
+`NumberTheory/ArithmeticFunction/LFunction.lean`. This file keeps `ae_tendsto_...`.
+Outside Mathlib, read on 2026-12-26: `or4nge19/GibbsMeasure`
+`Mathlib/Dynamics/Ergodic/{MaximalInequality, Pointwise}.lean` (abelian group actions along
+regular Følner sequences, finite measure, real values; a group action is invertible);
+`lua-vr/pointwise-birkhoff` `BirkhoffErgodicThm.lean` (real values, probability measure);
+`mseri/BET` `BET/Birkhoff.lean` (incomplete: `sorry` in `integral_nonneg`); Mathlib PR
+#42078 `Pointwise.lean` (probability, Banach values). Nothing is ported from these files.
 -/
 
 @[expose] public section
