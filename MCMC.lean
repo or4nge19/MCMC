@@ -90,14 +90,14 @@ import MCMC.ToMathlib.MeasureTheory.Function.ConditionalExpectation.Real
 import MCMC.ToMathlib.MeasureTheory.Function.ConditionalLExpectation
 import MCMC.ToMathlib.MeasureTheory.Function.L2Space
 import MCMC.ToMathlib.MeasureTheory.Function.LpOrder
+import MCMC.ToMathlib.MeasureTheory.Function.LpSeminorm.Indicator
 import MCMC.ToMathlib.MeasureTheory.Integral.Lebesgue.Basic
+import MCMC.ToMathlib.MeasureTheory.Integral.Lebesgue.Map
 import MCMC.ToMathlib.MeasureTheory.Measure.CompleteLattice
 import MCMC.ToMathlib.MeasureTheory.Measure.Prod
+import MCMC.ToMathlib.MeasureTheory.Measure.Trim
 import MCMC.ToMathlib.MeasureTheory.Measure.UniformLimit
 import MCMC.ToMathlib.MeasureTheory.Measure.WithDensity
-import MCMC.ToMathlib.MeasureTheory.Function.LpSeminorm.Indicator
-import MCMC.ToMathlib.MeasureTheory.Integral.Lebesgue.Map
-import MCMC.ToMathlib.MeasureTheory.Measure.Trim
 import MCMC.ToMathlib.MeasureTheory.Order.Lattice
 import MCMC.ToMathlib.MeasureTheory.VectorMeasure.Decomposition.JordanSub
 import MCMC.ToMathlib.Probability.Distributions.Gaussian.Reversible
