@@ -23,11 +23,8 @@ a continuous spectral density. For `r k = a^|k| v / (1 - a²)`, `|a| < 1` (the a
 the Gaussian autoregression), the series sums to `v / |1 - a e_1 t|²`
 (`hasSum_fourier_smul_pow_natAbs_mul`, `fourierCoeff_div_normSq_one_sub_mul_fourier`).
 
-Searched on 2026-11-25 (Mathlib `d13f23b`): `grep -n "theorem\|lemma"
-Analysis/Fourier/AddCircle.lean` finds `fourierCoeff_fourier`, `hasSum_fourier_series_of_summable`
-and `has_pointwise_sum_fourier_series_of_summable` (from coefficients of a given continuous
-function to its series), and no statement computing the coefficients of a given series;
-`grep -rn "fourierCoeff (fun" Mathlib` finds no `tsum`.
+Mathlib v4.36.0 has `fourierCoeff_tsum_fourier_smul` (`Analysis/Fourier/AddCircle.lean`), which this
+file proved before. The real case and the continuity of the sum are not there.
 -/
 
 @[expose] public section
@@ -58,26 +55,6 @@ theorem continuous_tsum_fourier_smul {c : ℤ → E} (hc : Summable fun k ↦ �
     Continuous fun t : AddCircle T ↦ ∑' k, fourier k t • c k :=
   continuous_tsum (fun k ↦ (map_continuous (fourier k)).smul continuous_const) hc
     fun k t ↦ (norm_fourier_smul k t (c k)).le
-
-/-- **An absolutely summable trigonometric series is the Fourier series of its sum**: for
-`∑ ‖c k‖ < ∞`, the Fourier coefficients of `t ↦ ∑' k, fourier k t • c k` are `c`. -/
-theorem fourierCoeff_tsum_fourier_smul {c : ℤ → E} (hc : Summable fun k ↦ ‖c k‖) :
-    fourierCoeff (fun t : AddCircle T ↦ ∑' k, fourier k t • c k) = c := by
-  ext n
-  have hint (k : ℤ) : Integrable (fun t : AddCircle T ↦ fourier (-n) t • fourier k t • c k)
-      haarAddCircle := ((integrable_const (c k)).fourier_smul k).fourier_smul (-n)
-  have hnorm (k : ℤ) : ∫ t : AddCircle T, ‖fourier (-n) t • fourier k t • c k‖ ∂haarAddCircle =
-      ‖c k‖ := by
-    simp_rw [norm_fourier_smul]
-    simp
-  rw [fourierCoeff]
-  simp_rw [← (Summable.of_norm (hc.congr fun k ↦
-    (norm_fourier_smul k _ (c k)).symm)).tsum_const_smul]
-  rw [← integral_tsum_of_summable_integral_norm hint (by simpa only [hnorm] using hc),
-    tsum_eq_single n fun k hk ↦ ?_]
-  · simpa [fourierCoeff] using congrFun (fourierCoeff_fourier_smul (T := T) n (c n)) n
-  · simpa [fourierCoeff, Pi.single_apply, Ne.symm hk] using
-      congrFun (fourierCoeff_fourier_smul (T := T) k (c k)) n
 
 /-- **A summable symmetric real sequence is the sequence of Fourier coefficients of a continuous
 real function**: for summable `r : ℤ → ℝ` with `r (-k) = r k`, there is a continuous

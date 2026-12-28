@@ -33,14 +33,14 @@ theorem LimitMatrix_absorbing (P : Matrix n n ℝ) (π : stdSimplex ℝ n) (h_st
   constructor
   · -- P * Π = Π (Relies on P being stochastic).
     ext i j
-    simp only [LimitMatrix, mul_apply]
+    simp only [LimitMatrix, Matrix.mul_apply]
     calc
       ∑ k, P i k * π.val j
         = (∑ k, P i k) * π.val j := by rw [Finset.sum_mul]
       _ = π.val j := by rw [h_stoch.2 i, one_mul]
   · -- Π * P = Π (Relies on π being stationary).
     ext i j
-    simp only [LimitMatrix, mul_apply]
+    simp only [LimitMatrix, Matrix.mul_apply]
     have h_stat_j := congrArg (fun v => v j) h_stat
     rw [mulVec_apply_eq_sum] at h_stat_j
     simpa [transpose_apply, mul_comm] using h_stat_j

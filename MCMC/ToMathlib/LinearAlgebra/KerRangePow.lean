@@ -96,7 +96,7 @@ theorem disjoint_ker_pow_range_pow (h : ker (f ^ n) = ker (f ^ (n + 1))) :
   refine disjoint_iff.mpr ((Submodule.eq_bot_iff _).mpr ?_)
   rintro - ⟨hx, ⟨y, rfl⟩⟩
   have hy : y ∈ ker (f ^ (n + n)) := by
-    rw [LinearMap.mem_ker, pow_add, mul_apply]
+    rw [LinearMap.mem_ker, pow_add, mul_apply_eq_comp]
     exact LinearMap.mem_ker.mp hx
   rw [ker_pow_add_eq h n] at hy
   exact LinearMap.mem_ker.mp hy
@@ -106,7 +106,7 @@ theorem _root_.Commute.ker_mem_invtSubmodule {g : Module.End R M} (h : Commute f
     ker g ∈ f.invtSubmodule :=
   (mem_invtSubmodule_iff_forall_mem_of_mem f).mpr fun x hx ↦ by
     rw [LinearMap.mem_ker] at hx ⊢
-    rw [← mul_apply, ← h.eq, mul_apply, hx, map_zero]
+    rw [← mul_apply_eq_comp, ← h.eq, mul_apply_eq_comp, hx, map_zero]
 
 /-- If `f` commutes with `g`, then `range g` is `f`-invariant. -/
 theorem _root_.Commute.range_mem_invtSubmodule {g : Module.End R M} (h : Commute f g) :
@@ -127,7 +127,7 @@ theorem codisjoint_ker_pow_range_pow (h : range (f ^ n) = range (f ^ (n + 1))) :
   obtain ⟨z, hz⟩ : (f ^ n) x ∈ range (f ^ (n + n)) := by
     rw [range_pow_add_eq h]
     exact LinearMap.mem_range_self _ x
-  rw [pow_add, mul_apply] at hz
+  rw [pow_add, mul_apply_eq_comp] at hz
   exact Submodule.mem_sup.mpr ⟨x - (f ^ n) z, by simp [hz], (f ^ n) z,
     LinearMap.mem_range_self _ z, sub_add_cancel x _⟩
 

@@ -59,7 +59,8 @@ theorem ae_tendsto_birkhoffAverage_average [IsFiniteMeasure μ] (hf : Ergodic f 
     ∀ᵐ x ∂μ, Tendsto (fun n ↦ birkhoffAverage ℝ f φ n x) atTop (𝓝 (⨍ x, φ x ∂μ)) := by
   refine hf.toMeasurePreserving.ae_tendsto_birkhoffAverage_of_setIntegral_eq hφ
     (integrable_const _) rfl fun s hs _ ↦ ?_
-  rcases hf.toPreErgodic.measure_self_or_compl_eq_zero hs.1 hs.2 with h | h
+  rcases hf.toPreErgodic.measure_self_or_compl_eq_zero hs.1.nullMeasurableSet (.of_eq hs.2)
+    with h | h
   · rw [setIntegral_measure_zero _ h, setIntegral_measure_zero _ h]
   · rw [Measure.restrict_eq_self_of_ae_mem (measure_eq_zero_iff_ae_notMem.1 h |>.mono
       fun x hx ↦ not_not.1 hx), integral_average]
@@ -77,7 +78,8 @@ theorem ae_tendsto_birkhoffAverage_zero_of_measure_univ_eq_top (hf : Ergodic f �
     (hμ : μ univ = ∞) (hφ : Integrable φ μ) :
     ∀ᵐ x ∂μ, Tendsto (fun n ↦ birkhoffAverage ℝ f φ n x) atTop (𝓝 0) := by
   refine hf.toMeasurePreserving.ae_tendsto_birkhoffAverage_zero hφ fun s hs hμs ↦ ?_
-  rcases hf.toPreErgodic.measure_self_or_compl_eq_zero hs.1 hs.2 with h | h
+  rcases hf.toPreErgodic.measure_self_or_compl_eq_zero hs.1.nullMeasurableSet (.of_eq hs.2)
+    with h | h
   · exact setIntegral_measure_zero _ h
   · have hle : μ univ ≤ μ s + μ sᶜ := union_compl_self s ▸ measure_union_le s sᶜ
     exact absurd hμ (hle.trans_lt (ENNReal.add_lt_top.2 ⟨hμs, h ▸ ENNReal.zero_lt_top⟩)).ne
@@ -115,7 +117,7 @@ theorem ergodic_iff_ae_tendsto_birkhoffAverage_indicator [IsProbabilityMeasure �
     (hf : MeasurePreserving f μ μ) :
     Ergodic f μ ↔ ∀ s, MeasurableSet s → ∀ᵐ x ∂μ,
       Tendsto (fun n ↦ birkhoffAverage ℝ f (s.indicator 1) n x) atTop (𝓝 (μ.real s)) := by
-  refine ⟨fun h s hs ↦ ?_, fun h ↦ ⟨hf, ⟨fun s hs hfs ↦ ?_⟩⟩⟩
+  refine ⟨fun h s hs ↦ ?_, fun h ↦ .of_preimage_eq hf fun s hs hfs ↦ ?_⟩
   · have h1 := h.ae_tendsto_birkhoffAverage_integral
       ((integrable_const (1 : ℝ)).indicator hs)
     rw [integral_indicator_const _ hs, smul_eq_mul, mul_one] at h1

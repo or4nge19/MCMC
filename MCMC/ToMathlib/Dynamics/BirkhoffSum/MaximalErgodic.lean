@@ -6,7 +6,7 @@ Authors: Matteo Cipollina
 module
 
 public import MCMC.ToMathlib.Dynamics.BirkhoffSum.Integrable
-public import MCMC.ToMathlib.MeasureTheory.Integral.Lebesgue.Map
+public import Mathlib.MeasureTheory.Integral.Lebesgue.Map
 public import MCMC.ToMathlib.MeasureTheory.Order.Lattice
 public import Mathlib.Analysis.RCLike.Basic
 public import Mathlib.Dynamics.Ergodic.MeasurePreserving
@@ -65,7 +65,7 @@ section Measurable
 variable {α M : Type*} [MeasurableSpace α] [AddCommMonoid M] [MeasurableSpace M]
   [MeasurableAdd₂ M] {f : α → α} {g : α → M}
 
-theorem aemeasurable_birkhoffSum {μ : Measure α} (hf : Measure.QuasiMeasurePreserving f μ μ)
+theorem aemeasurable_birkhoffSum {μ : Measure α} (hf : QuasiMeasurePreserving f μ μ)
     (hg : AEMeasurable g μ) (n : ℕ) : AEMeasurable (birkhoffSum f g n) μ := by
   refine (Finset.aemeasurable_sum (Finset.range n) fun k _ ↦
     hg.comp_quasiMeasurePreserving (hf.iterate k)).congr (.of_forall fun x ↦ ?_)

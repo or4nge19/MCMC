@@ -6,7 +6,7 @@ Authors: Matteo Cipollina
 module
 
 public import MCMC.ToMathlib.Analysis.Convex.Cone.Dual
-public import MCMC.ToMathlib.Analysis.Normed.Algebra.GelfandFormula
+public import Mathlib.Analysis.Normed.Algebra.GelfandFormula
 public import MCMC.ToMathlib.Analysis.Normed.Module.TaylorComplexification
 public import MCMC.ToMathlib.Analysis.Normed.Operator.Compact.QuasiCompact
 public import MCMC.ToMathlib.Analysis.Normed.Operator.KreinRutman.Basic
@@ -126,7 +126,7 @@ theorem norm_complexify_apply_resolvent_le (hT : MapsTo T C C) (hf : ∀ y ∈ C
   refine (((hasSum_resolvent_of_gelfandRadius_lt hz').mapL
     (ContinuousLinearMap.apply ℂ _ (ofReal x))).mapL (complexifyDual f)).norm_le_of_bounded
     (T.hasSum_apply_resolvent hz f x) fun n ↦ ?_
-  have hn : 0 ≤ f ((⇑T)^[n] x) := hf _ (hT.iterate n hx)
+  have hn : 0 ≤ f ((T ^ n) x) := hf _ (by rw [pow_apply_eq_iterate]; exact hT.iterate n hx)
   simp [← complexify_pow, abs_of_nonneg hn]
 
 /-- **Resolvent blow-up from a peripheral pole**: if the complexified resolvent satisfies

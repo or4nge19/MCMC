@@ -54,7 +54,8 @@ theorem MemLp.tendsto_eLpNorm_indicator_compl {s : ℕ → Set α} (hp : p ≠ �
   rw [ENNReal.zero_rpow_of_pos (one_div_pos.2 (ENNReal.toReal_pos hp0 hp))] at h1
   refine h1.congr fun i ↦ ?_
   simp only [Function.comp_apply]
-  rw [withDensity_apply _ (hs i).compl, eLpNorm_indicator_eq_eLpNorm_restrict (hs i).compl,
+  rw [withDensity_apply _ (hs i).compl,
+    eLpNorm_indicator_eq_eLpNorm_restrict (hs i).compl.nullMeasurableSet,
     eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp hφm.restrict]
 
 end MeasureTheory
