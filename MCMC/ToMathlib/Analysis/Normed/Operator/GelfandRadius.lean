@@ -38,7 +38,8 @@ theorem compL_flip_pow_apply (T : E →L[ℝ] E) (n : ℕ) (f : StrongDual ℝ E
 theorem norm_compL_flip_pow (T : E →L[ℝ] E) (n : ℕ) :
     ‖((ContinuousLinearMap.compL ℝ E E ℝ).flip T) ^ n‖ = ‖T ^ n‖ := by
   refine le_antisymm (ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg _) fun f ↦ ?_)
-    (ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg _) fun x ↦ ?_)
+    (ContinuousLinearMap.opNorm_le_bound _
+      (norm_nonneg (((ContinuousLinearMap.compL ℝ E E ℝ).flip T) ^ n)) fun x ↦ ?_)
   · rw [compL_flip_pow_apply, mul_comm]
     exact f.opNorm_comp_le _
   · obtain ⟨g, hg, hgx⟩ := exists_dual_vector'' ℝ ((T ^ n) x)

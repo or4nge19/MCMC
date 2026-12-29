@@ -3,9 +3,11 @@ Copyright (c) 2026 Matteo Cipollina. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Matteo Cipollina
 -/
-import Mathlib.Analysis.Matrix.Normed
-import Mathlib.Analysis.Normed.Operator.NormedSpace
-import MCMC.ToMathlib.Analysis.Normed.Algebra.GelfandFormula
+module
+
+public import Mathlib.Analysis.Matrix.Normed
+public import Mathlib.Analysis.Normed.Operator.NormedSpace
+public import Mathlib.Analysis.Normed.Algebra.GelfandFormula
 
 /-!
 # Gelfand radius of real matrices
@@ -24,6 +26,8 @@ Staged for `Mathlib/Analysis/Matrix/GelfandRadius.lean` (created by #44891, merg
 mathlib master relate neither the matrix Gelfand radius to the complex spectral radius nor to the
 operator `toLin'`.
 -/
+
+@[expose] public section
 
 open Filter Topology
 open scoped Matrix.Norms.Operator

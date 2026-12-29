@@ -3,12 +3,14 @@ Copyright (c) 2026 Matteo Cipollina. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Matteo Cipollina
 -/
-import Mathlib.Analysis.Matrix.Normed
-import Mathlib.LinearAlgebra.Eigenspace.Matrix
-import Mathlib.LinearAlgebra.Matrix.Irreducible.Defs
-import MCMC.ToMathlib.Analysis.Matrix.GelfandRadius
-import MCMC.ToMathlib.Analysis.Normed.Operator.KreinRutman.Order
-import MCMC.ToMathlib.Analysis.Normed.Operator.SpectralGap
+module
+
+public import Mathlib.Analysis.Matrix.Normed
+public import Mathlib.LinearAlgebra.Eigenspace.Matrix
+public import Mathlib.LinearAlgebra.Matrix.Irreducible.Defs
+public import MCMC.ToMathlib.Analysis.Matrix.GelfandRadius
+public import MCMC.ToMathlib.Analysis.Normed.Operator.KreinRutman.Order
+public import MCMC.ToMathlib.Analysis.Normed.Operator.SpectralGap
 
 /-!
 # Perron–Frobenius for nonnegative matrices
@@ -33,6 +35,8 @@ Staged for `Mathlib/Analysis/Matrix/PerronFrobenius.lean`. Searched on 2026-10-1
 Perron–Frobenius PR series (#39913–#39927) proves the irreducible and primitive cases through
 Collatz–Wielandt; no PR states the nonnegative case or uses `gelfandRadius`.
 -/
+
+@[expose] public section
 
 open Filter Topology
 open scoped Matrix.Norms.Operator

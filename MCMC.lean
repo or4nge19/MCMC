@@ -43,8 +43,6 @@ import MCMC.ToMathlib.Analysis.InnerProductSpace.SpectralGap
 import MCMC.ToMathlib.Analysis.Matrix.GelfandRadius
 import MCMC.ToMathlib.Analysis.Matrix.PerronFrobenius
 import MCMC.ToMathlib.Analysis.Matrix.Stochastic
-import MCMC.ToMathlib.Analysis.Normed.Algebra.GelfandFormula
-import MCMC.ToMathlib.Analysis.Normed.Algebra.GelfandRadius
 import MCMC.ToMathlib.Analysis.Normed.Algebra.Resolvent
 import MCMC.ToMathlib.Analysis.Normed.Algebra.ResolventMeromorphic
 import MCMC.ToMathlib.Analysis.Normed.Algebra.ResolventPole
@@ -66,7 +64,6 @@ import MCMC.ToMathlib.Analysis.Normed.Operator.KreinRutman.Order
 import MCMC.ToMathlib.Analysis.Normed.Operator.KreinRutman.OrderBounded
 import MCMC.ToMathlib.Analysis.Normed.Operator.KreinRutman.StronglyPositive
 import MCMC.ToMathlib.Analysis.Normed.Operator.SpectralGap
-import MCMC.ToMathlib.Analysis.Subadditive
 import MCMC.ToMathlib.LinearAlgebra.KerRangePow
 import MCMC.ToMathlib.MeasureTheory.Function.LpOrder
 import MCMC.ToMathlib.MeasureTheory.Function.LpRealForm
