@@ -8,6 +8,7 @@ module
 public import Mathlib.Dynamics.Ergodic.AddCircleAdd
 public import Mathlib.Probability.Distributions.Gaussian.Real
 public import Mathlib.Probability.Kernel.Composition.WithDensity
+public import Mathlib.Topology.Instances.AddCircle.DenseSubgroup
 public import MCMC.ToMathlib.Dynamics.Ergodic.Ergodic
 public import MCMC.ToMathlib.Probability.Kernel.AcceptReject
 

@@ -5,7 +5,7 @@ Authors: Matteo Cipollina
 -/
 import Mathlib.Analysis.Matrix.Normed
 import Mathlib.Analysis.Normed.Operator.NormedSpace
-import MCMC.ToMathlib.Analysis.Normed.Algebra.GelfandFormula
+import Mathlib.Analysis.Normed.Algebra.GelfandFormula
 
 /-!
 # Gelfand radius of real matrices

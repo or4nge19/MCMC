@@ -42,6 +42,6 @@ theorem Ergodic.ae_frequently_iterate_mem {X : Type*} {mX : MeasurableSpace X} {
       _ ↔ ∃ᶠ n in atTop, T^[n] x ∈ t := by rw [map_add_atTop_eq_nat]
   have hrec := hT.toMeasurePreserving.conservative.ae_mem_imp_frequently_image_mem
     ht.nullMeasurableSet
-  refine (hT.toPreErgodic.ae_mem_or_ae_notMem hm (Set.ext hshift)).resolve_right fun hnot ↦
-    h0 (measure_eq_zero_iff_ae_notMem.2 ?_)
+  refine (hT.toPreErgodic.ae_mem_or_ae_notMem hm.nullMeasurableSet
+    (.of_eq (Set.ext hshift))).resolve_right fun hnot ↦ h0 (measure_eq_zero_iff_ae_notMem.2 ?_)
   filter_upwards [hrec, hnot] with x hx hx' hxt using hx' (hx hxt)

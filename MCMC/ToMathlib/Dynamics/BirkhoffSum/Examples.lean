@@ -120,7 +120,7 @@ section Translation
 
 /-- The translation of `ℤ` is ergodic for the counting measure. -/
 theorem ergodic_add_one_count : Ergodic (fun x : ℤ ↦ x + 1) Measure.count := by
-  refine ⟨measurePreserving_add_right Measure.count 1, ⟨fun s _ hs ↦ ?_⟩⟩
+  refine .of_preimage_eq (measurePreserving_add_right Measure.count 1) fun s _ hs ↦ ?_
   have h1 : ∀ x, x + 1 ∈ s ↔ x ∈ s := fun x ↦ Set.ext_iff.1 hs x
   have h2 : ∀ x : ℤ, x ∈ s ↔ (0 : ℤ) ∈ s := fun x ↦ by
     induction x using Int.induction_on with
@@ -129,9 +129,9 @@ theorem ergodic_add_one_count : Ergodic (fun x : ℤ ↦ x + 1) Measure.count :=
     | pred n ih => exact (h1 _).symm.trans (by rw [sub_add_cancel]; exact ih)
   by_cases h0 : (0 : ℤ) ∈ s
   · exact eventuallyEmptyOrUniv_iff'.2
-      (.inr ((eq_univ_of_forall fun x ↦ (h2 x).2 h0) ▸ Filter.EventuallyEq.rfl))
+      (.inr (.of_eq (eq_univ_of_forall fun x ↦ (h2 x).2 h0)))
   · exact eventuallyEmptyOrUniv_iff'.2
-      (.inl ((eq_empty_of_forall_notMem fun x hx ↦ h0 ((h2 x).1 hx)) ▸ Filter.EventuallyEq.rfl))
+      (.inl (.of_eq (eq_empty_of_forall_notMem fun x hx ↦ h0 ((h2 x).1 hx))))
 
 /-- Birkhoff's theorem for an ergodic map of a space of infinite measure: for the translation of
 `ℤ` and the indicator of a point, the averages tend to `0`. -/
@@ -296,7 +296,7 @@ example : ∃ φ : AddCircle (1 : ℝ) → ℝ, Ergodic (fun y : AddCircle (1 : 
         rw [mem_preimage, Function.iterate_fixed hz k]
         exact hzV⟩
   refine ⟨U.indicator fun _ ↦ (1 : ℝ), AddCircle.ergodic_nsmul (by norm_num),
-    memLp_indicator_const ∞ hU.measurableSet 1 (.inr (measure_ne_top _ _)), fun h ↦ ?_⟩
+    memLp_indicator_const ∞ hU.measurableSet.nullMeasurableSet 1 (.inr (measure_ne_top _ _)), fun h ↦ ?_⟩
   set c := ∫ x, U.indicator (fun _ ↦ (1 : ℝ)) x with hc
   obtain ⟨n, hn, hn0⟩ := (((tendsto_order.1 h).2 (ENNReal.ofReal (1 / 2))
     (ENNReal.ofReal_pos.2 (by norm_num))).and (eventually_ne_atTop 0)).exists

@@ -136,7 +136,7 @@ theorem tendsto_eLpNorm_indicator_birkhoffAverage_sub_condExp (hf : MeasurePrese
     ⟨by rw [Measure.restrict_apply_univ]; exact hμs.lt_top⟩
   refine (hres.tendsto_eLpNorm_birkhoffAverage_sub_condExp hp hp' (hφ.restrict s)).congr
     fun n ↦ ?_
-  rw [eLpNorm_indicator_eq_eLpNorm_restrict hs.1]
+  rw [eLpNorm_indicator_eq_eLpNorm_restrict hs.1.nullMeasurableSet]
   refine eLpNorm_congr_ae ?_
   filter_upwards [condExp_restrict_ae_eq_restrict (invariants_le f) hs hφ'] with x hx
   rw [Pi.sub_apply, Pi.sub_apply, hx]

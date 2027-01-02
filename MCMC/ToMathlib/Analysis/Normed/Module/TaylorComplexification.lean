@@ -8,7 +8,7 @@ module
 public import Mathlib.Analysis.Complex.OperatorNorm
 public import Mathlib.Analysis.Normed.Module.RCLike.Extend
 public import Mathlib.Analysis.Normed.Operator.Compact.Basic
-public import MCMC.ToMathlib.Analysis.Normed.Algebra.GelfandRadius
+public import Mathlib.Analysis.Normed.Algebra.GelfandRadius
 
 /-!
 # The Taylor complexification of a real normed space

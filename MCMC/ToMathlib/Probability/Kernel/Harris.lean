@@ -495,7 +495,8 @@ theorem measure_setOf_le_pos_of_invariant_of_drift [IsMarkovKernel P] (hV : Meas
     rw [ae_iff]
     simpa [not_lt] using h0
   have heq := ae_eq_of_ae_le_of_lintegral_le (f := fun _ ↦ (R : ℝ≥0∞))
-    (g := fun x ↦ (V x : ℝ≥0∞)) (hae.mono fun x hx ↦ hx.le) (by simp)
+    (g := fun x ↦ (V x : ℝ≥0∞)) (hae.mono fun x hx ↦ hx.le)
+    (by rw [MeasureTheory.lintegral_const, measure_univ, mul_one]; exact ENNReal.coe_ne_top)
     hV.coe_nnreal_ennreal.aemeasurable
     (((lintegral_le_of_invariant_of_drift hV hdrift hγ hπ').trans hKR).trans_eq
       (by rw [MeasureTheory.lintegral_const, measure_univ, mul_one]))

@@ -376,15 +376,8 @@ lemma mulVec_eq_zero_of_ratio_zero [Fintype n] (A : Matrix n n ℝ) {v : n → �
 
 lemma mul_vec_mul_vec
   {n : Type*} [Fintype n] [Nonempty n] (A B : Matrix n n ℝ) (v : n → ℝ) :
-  (A * B) *ᵥ v = A *ᵥ (B *ᵥ v) := by
-  ext i
-  simp only [mulVec, dotProduct, mul_apply]
-  simp_rw [Finset.mul_sum]
-  rw [Finset.sum_comm]
-  simp_rw [Finset.sum_mul]
-  rw [Finset.sum_comm]
-  rw [Finset.sum_comm]
-  simp [mul_assoc]
+  (A * B) *ᵥ v = A *ᵥ (B *ᵥ v) :=
+  (Matrix.mulVec_mulVec v A B).symm
 
 /-- If `A *ᵥ v` is zero on the support `S` of `v`, then for any `i ∈ S`, `A i k` must be zero
 for all `k` where `v` is positive (i.e., `k ∈ S`). -/
